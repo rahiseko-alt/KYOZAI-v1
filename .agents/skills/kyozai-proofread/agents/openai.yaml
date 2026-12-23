@@ -1,0 +1,4 @@
+interface:
+  display_name: "KYOZAI Proofread"
+  short_description: "スライド文言と講師台本の日本語をtextlintと点検表で校正"
+  default_prompt: "Use $kyozai-proofread to check the Japanese on these slides and speaker notes before freezing the content."

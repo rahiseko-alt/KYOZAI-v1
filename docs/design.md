@@ -219,3 +219,24 @@ dispatcher、cleanup、定期実行に使う。認証はSupabase Authを引き�
 停止する。本文、画像、画像QAの生成API費用だけは利用者ごとの実費として扱う。
 
 この決定により、同日付のSupabase scheduler方針は履歴として残すが、今後の実装判断には使わない。
+
+---
+
+## 15. 2026-12-23 講座スライド作成の入口（START-HERE）
+
+利用者は、週2回のWEB講座のスライドを、どのAIでもこのリポジトリを取得すれば同じ仕様で作れるようにすると決定した。各AIの記憶（外部記憶Mim）には「スライドを作るときはこのリポジトリを取得し、START-HERE.mdに従う」という方針だけを置き、手順・型・素材・校正はリポジトリ側に持つ。
+
+- 入口は `START-HERE.md`。`AGENTS.md` の先頭で、スライド作成のAIをそこへ振り分ける。
+- 入力は、資料や台本だけでなく、講師への質問で作る講座カード（`kyozai-hearing`）も受け付ける。
+- 内容凍結の前に日本語校正（`kyozai-proofread`、textlintと点検表）を通す。
+- 素材は `assets/packs/` に出所とライセンスを記録して置く。アイコンはLucide（ISC、一部MIT）。unDrawはライセンスがまとめての配布を禁止しているため使わない。人物イラストは未収録。
+- 画像生成を使えない環境では、アプリと同じ `.kz-*` のCSSでHTMLに描画する（`scripts/render-deck-html.mjs`）。
+- shellのないAI向けに、正本から作る1枚版 `bundle/kyozai-chat.md` を置く。
+- 承認済みSkill基準（`kyozai-slide`）、工程契約、デザインprofileは変更しない。新しい工程はSkillの外側の手順として足し、アプリとの同等化（Gate）とは別に扱う。
+
+一次情報:
+
+- Lucideのライセンス: https://lucide.dev/license.md
+- unDrawのライセンス: https://undraw.co/license
+- textlintルール一覧: https://github.com/azu/textlint/wiki/Collection-of-textlint-rule
+- textlint-rule-preset-ai-writing: https://github.com/textlint-ja/textlint-rule-preset-ai-writing

@@ -1,0 +1,11 @@
+{
+  "designProfile": "kyozai-standard@1.0.0",
+  "title": "AIに資料作りを手伝ってもらう入門",
+  "slides": [
+    { "number": 1, "layoutFamily": "cover", "labels": [], "role": "introduction", "title": "AIと分担して資料作りを早くする", "keyMessage": "考える所は人、整える所はAIに任せる", "bullets": ["分担の考え方", "頼み方の型", "確認の仕方"], "assets": { "icons": ["presentation"] }, "speakerNotes": "今日は、資料作りのどこをAIに任せると楽になるかをお話しします。" },
+    { "number": 2, "layoutFamily": "focus", "labels": [], "role": "introduction", "title": "時間がかかるのは整える作業です", "keyMessage": "中身を決めた後の整形に時間を取られています", "bullets": ["文字の量を合わせる", "表記をそろえる", "図の形を整える"], "assets": { "icons": ["clock", "file-text"] }, "speakerNotes": "皆さんが時間を使っているのは、中身を考える所より、決めた中身を整える所ではないでしょうか。" },
+    { "number": 3, "layoutFamily": "compare", "labels": ["手作業", "AIと分担"], "role": "understanding", "title": "分担すると整える時間が減ります", "keyMessage": "", "bullets": ["表記を1枚ずつ直す", "図を毎回描く", "AIが表記をそろえる", "型から図を選ぶ"], "assets": { "icons": ["git-compare"] }, "speakerNotes": "左が手作業、右がAIと分担した場合です。人がやるのは中身を決めることだけになります。" },
+    { "number": 4, "layoutFamily": "sequence", "labels": [], "role": "practice", "title": "頼む順番は3つです", "keyMessage": "", "bullets": ["伝えたいことを決める", "型を選ぶ", "AIに整えてもらう"], "assets": { "icons": ["route"] }, "speakerNotes": "順番が大切です。中身を決める前にAIへ頼むと、直す回数が増えます。" },
+    { "number": 5, "layoutFamily": "action", "labels": [], "role": "action", "title": "次の資料で1枚だけ試してください", "keyMessage": "伝えたいことを1行書いてからAIに頼む", "bullets": ["1行で結論を書く", "型を1つ選ぶ", "AIに整えてもらう"], "assets": { "icons": ["rocket"] }, "speakerNotes": "次に資料を作るとき、まず1枚だけで試してみてください。" }
+  ]
+}
