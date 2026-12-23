@@ -29,7 +29,10 @@ async function iconSvg(manifest, id) {
   const icon = manifest.icons.find((item) => item.id === id);
   if (!icon) throw new Error(`素材パックにないアイコンです: ${id}`);
   const svg = await readFile(path.join(packDir, icon.file), "utf8");
-  return svg.replace(/<!--[\s\S]*?-->/g, "").trim();
+  const start = svg.indexOf("<svg");
+  if (start < 0) throw new Error(`SVGとして読めない素材です: ${icon.file}`);
+  // 素材パックのSVGは先頭のライセンス注記だけを外し、<svg>要素から使う。
+  return svg.slice(start).trim();
 }
 
 function list(items) {
