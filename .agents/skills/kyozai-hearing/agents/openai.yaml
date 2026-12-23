@@ -1,0 +1,4 @@
+interface:
+  display_name: "KYOZAI Hearing"
+  short_description: "講座のイメージを1問ずつ聞いて講座カードにする"
+  default_prompt: "Use $kyozai-hearing to ask me one question at a time and write a course card before making slides."

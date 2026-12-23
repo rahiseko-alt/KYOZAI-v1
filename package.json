@@ -19,7 +19,11 @@
     "validate:blind-parity": "node scripts/validate-blind-parity.test.mjs",
     "validate:blind-semantic": "node scripts/validate-blind-semantic-evidence.test.mjs",
     "validate:real-package-evidence": "node scripts/validate-real-package-evidence.test.mjs",
-    "validate:revise": "node scripts/validate-revision-benchmark.mjs && node --test .agents/skills/kyozai-revise/scripts/validate_revision.test.mjs"
+    "validate:revise": "node scripts/validate-revision-benchmark.mjs && node --test .agents/skills/kyozai-revise/scripts/validate_revision.test.mjs",
+    "slides:export-text": "node scripts/export-deck-text.mjs",
+    "slides:render-html": "node scripts/render-deck-html.mjs",
+    "slides:build-chat-bundle": "node scripts/build-chat-bundle.mjs",
+    "slides:check-chat-bundle": "node scripts/build-chat-bundle.mjs --check"
   },
   "devDependencies": {
     "ajv": "8.18.0",

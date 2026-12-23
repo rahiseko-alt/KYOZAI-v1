@@ -1,0 +1,350 @@
+{
+  "id": "kyozai-standard-pack",
+  "version": "1.0.0",
+  "designProfile": "kyozai-standard@1.0.0",
+  "style": "黒の線画（stroke=currentColor, 線幅2）。強調するときだけ #075AC8 で塗る。1枚に使うアイコンは3つまで。",
+  "icons": [
+    {
+      "id": "users",
+      "file": "icons/users.svg",
+      "meaning": "受講者・チーム・対象者",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "user",
+      "file": "icons/user.svg",
+      "meaning": "一人の人・講師",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "target",
+      "file": "icons/target.svg",
+      "meaning": "到達点・ゴール",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "goal",
+      "file": "icons/goal.svg",
+      "meaning": "目標達成",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "flag",
+      "file": "icons/flag.svg",
+      "meaning": "出発点・節目",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "lightbulb",
+      "file": "icons/lightbulb.svg",
+      "meaning": "気づき・アイデア",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "circle-check",
+      "file": "icons/circle-check.svg",
+      "meaning": "できたこと・合格",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "list-checks",
+      "file": "icons/list-checks.svg",
+      "meaning": "確認項目",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "arrow-right",
+      "file": "icons/arrow-right.svg",
+      "meaning": "次へ・流れ",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "repeat",
+      "file": "icons/repeat.svg",
+      "meaning": "繰り返し・改善の回転",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "clock",
+      "file": "icons/clock.svg",
+      "meaning": "時間・所要時間",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "calendar",
+      "file": "icons/calendar.svg",
+      "meaning": "日程",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "message-circle",
+      "file": "icons/message-circle.svg",
+      "meaning": "会話・質問",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "circle-help",
+      "file": "icons/circle-help.svg",
+      "meaning": "疑問・質疑応答",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "shield-check",
+      "file": "icons/shield-check.svg",
+      "meaning": "安全・守ること",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "triangle-alert",
+      "file": "icons/triangle-alert.svg",
+      "meaning": "注意・危険",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "file-text",
+      "file": "icons/file-text.svg",
+      "meaning": "資料・文書",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "image",
+      "file": "icons/image.svg",
+      "meaning": "画像",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "chart-column",
+      "file": "icons/chart-column.svg",
+      "meaning": "数の比較",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "chart-line",
+      "file": "icons/chart-line.svg",
+      "meaning": "推移",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "search",
+      "file": "icons/search.svg",
+      "meaning": "調べる",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "wrench",
+      "file": "icons/wrench.svg",
+      "meaning": "設定・作業",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "rocket",
+      "file": "icons/rocket.svg",
+      "meaning": "始める・すぐ使う",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "graduation-cap",
+      "file": "icons/graduation-cap.svg",
+      "meaning": "学び・講座",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "presentation",
+      "file": "icons/presentation.svg",
+      "meaning": "講義・発表",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "hand-helping",
+      "file": "icons/hand-helping.svg",
+      "meaning": "支援・手伝う",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "route",
+      "file": "icons/route.svg",
+      "meaning": "手順の道筋",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "split",
+      "file": "icons/split.svg",
+      "meaning": "分担・分かれる",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "git-compare",
+      "file": "icons/git-compare.svg",
+      "meaning": "比べる",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "thumbs-up",
+      "file": "icons/thumbs-up.svg",
+      "meaning": "良い例",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "mic",
+      "file": "icons/mic.svg",
+      "meaning": "話す・音声",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "monitor",
+      "file": "icons/monitor.svg",
+      "meaning": "パソコン画面",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "laptop",
+      "file": "icons/laptop.svg",
+      "meaning": "パソコン作業",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "smartphone",
+      "file": "icons/smartphone.svg",
+      "meaning": "スマホ",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "mail",
+      "file": "icons/mail.svg",
+      "meaning": "メール・連絡",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "book-open",
+      "file": "icons/book-open.svg",
+      "meaning": "教材・読む",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "workflow",
+      "file": "icons/workflow.svg",
+      "meaning": "仕組み・流れの全体",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    },
+    {
+      "id": "layers",
+      "file": "icons/layers.svg",
+      "meaning": "重なり・階層",
+      "source": "lucide-static@1.95.0",
+      "license": "ISC (一部 MIT, icons/LICENSE-lucide.txt)"
+    }
+  ],
+  "layoutFit": {
+    "cover": [
+      "graduation-cap",
+      "presentation",
+      "target"
+    ],
+    "focus": [
+      "lightbulb",
+      "target",
+      "goal",
+      "users",
+      "workflow"
+    ],
+    "compare": [
+      "git-compare",
+      "thumbs-up",
+      "triangle-alert",
+      "split"
+    ],
+    "sequence": [
+      "route",
+      "arrow-right",
+      "flag",
+      "workflow",
+      "repeat"
+    ],
+    "evidence": [
+      "chart-column",
+      "chart-line",
+      "search",
+      "file-text"
+    ],
+    "checklist": [
+      "list-checks",
+      "circle-check",
+      "shield-check",
+      "triangle-alert"
+    ],
+    "action": [
+      "rocket",
+      "circle-check",
+      "calendar",
+      "mail"
+    ]
+  },
+  "people": {
+    "status": "未収録",
+    "plannedSource": "Open Peeps (https://openpeeps.com, CC0)",
+    "note": "全身イラストは配布元からの手動取得が必要なため未収録。収録まで人物は使わず、users/user アイコンで代える。"
+  },
+  "charts": [
+    {
+      "id": "bar-compare",
+      "use": "2〜5項目の数の比較",
+      "layoutFamily": "evidence",
+      "rule": "最大値だけ #075AC8、他はグレー。目盛り線なし。値をバーの端に書く。単位を必ず書く。"
+    },
+    {
+      "id": "line-trend",
+      "use": "時系列の推移",
+      "layoutFamily": "evidence",
+      "rule": "線は1〜2本。最後の点にだけ値を書く。単位と期間を書く。"
+    },
+    {
+      "id": "before-after",
+      "use": "前後2値の比較",
+      "layoutFamily": "compare",
+      "rule": "2本の棒と差分の矢印。数値は出典がある場合だけ。"
+    }
+  ],
+  "forbidden": [
+    "AIロボット・脳・回路・光る演出のアイコン",
+    "3Dや影つきの素材",
+    "出所のわからない画像",
+    "unDraw（ライセンスがまとめての配布を禁止）"
+  ]
+}
