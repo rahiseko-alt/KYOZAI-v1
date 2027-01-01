@@ -230,7 +230,8 @@ dispatcher、cleanup、定期実行に使う。認証はSupabase Authを引き�
 - 入力は、資料や台本だけでなく、講師への質問で作る講座カード（`kyozai-hearing`）も受け付ける。
 - 内容凍結の前に日本語校正（`kyozai-proofread`、textlintと点検表）を通す。
 - 素材は `assets/packs/` に出所とライセンスを記録して置く。アイコンはLucide（ISC、一部MIT）。unDrawはライセンスがまとめての配布を禁止しているため使わない。人物イラストは未収録。
-- 画像生成を使えない環境では、アプリと同じ `.kz-*` のCSSでHTMLに描画する（`scripts/render-deck-html.mjs`）。
+- 画像生成を使えない環境では、標準デザインの配色でHTMLに描画する（`scripts/render-deck-html.mjs`）。文字は投影で読める大きさ（本文24pt相当）にし、アプリの画面用CSSとは分けて持つ。見出し下の線は入れない。図4種とイラストの欄は `START-HERE.md` の3章で定義する。
+- HTML描画の結果は実ブラウザで検査する（`scripts/check-deck-render.mjs`）。はみ出しと文言の抜けを機械で見つける。
 - shellのないAI向けに、正本から作る1枚版 `bundle/kyozai-chat.md` を置く。
 - 承認済みSkill基準（`kyozai-slide`）、工程契約、デザインprofileは変更しない。新しい工程はSkillの外側の手順として足し、アプリとの同等化（Gate）とは別に扱う。
 

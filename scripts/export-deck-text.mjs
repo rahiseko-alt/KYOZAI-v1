@@ -3,6 +3,7 @@
 // 表示文言の長さ（スマホ全体表示で読めるか）もここで機械検査し、超えた行を標準エラーへ出す。
 import { readFile, writeFile } from "node:fs/promises";
 import process from "node:process";
+import { diagramTexts } from "./render-deck-html.mjs";
 
 const LIMITS = { title: 28, keyMessage: 40, bullet: 30, label: 10 };
 
@@ -25,7 +26,8 @@ function toMarkdown(deck) {
     lines.push(`## ${slide.title}`, "");
     if (slide.keyMessage) lines.push(slide.keyMessage, "");
     for (const bullet of slide.bullets ?? []) lines.push(`- ${bullet}`);
-    if ((slide.bullets ?? []).length) lines.push("");
+    for (const text of [...(slide.labels ?? []), ...diagramTexts(slide.diagram)]) lines.push(`- ${text}`);
+    if ((slide.bullets ?? []).length || (slide.labels ?? []).length || slide.diagram) lines.push("");
     if (slide.speakerNotes) lines.push(`### 台本 ${slide.number}`, "", slide.speakerNotes, "");
   }
   return `${lines.join("\n").trimEnd()}\n`;
