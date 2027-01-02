@@ -4,7 +4,21 @@
     "deny": [
       "Bash(git commit --no-verify*)",
       "Bash(git push --force*)",
-      "Bash(git push -f*)"
+      "Bash(git push -f*)",
+      "Bash(git commit -n*)",
+      "Bash(LEFTHOOK=0*)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/slide-stop-check.mjs\""
+          }
+        ]
+      }
     ]
   }
 }

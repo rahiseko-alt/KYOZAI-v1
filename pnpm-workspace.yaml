@@ -29,6 +29,7 @@ allowBuilds:
   '@google/genai': false
   cbor-extract: false
   esbuild: true
+  lefthook: false
   protobufjs: false
   sharp: true
   workerd: true

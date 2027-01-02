@@ -1,0 +1,18 @@
+# コミット前の自動検査（Lefthook）。pnpm install のあとに `pnpm hooks:install` で有効になる。
+# 検査を飛ばす --no-verify は .claude/settings.json で禁止している。
+pre-commit:
+  parallel: true
+  commands:
+    skills:
+      glob: ".agents/skills/**"
+      run: pnpm validate:skills
+    chat-bundle:
+      glob: "{START-HERE.md,.agents/skills/**,assets/packs/**,scripts/build-chat-bundle.mjs}"
+      run: node scripts/build-chat-bundle.mjs --check
+    deck-spec:
+      glob: "*deck-spec*.json"
+      exclude: "shared/schemas/**"
+      run: node scripts/validate-deck.mjs {staged_files}
+    slide-scripts:
+      glob: "{scripts/*.mjs,presets/*.json,shared/schemas/kyozai-render-deck.schema.json}"
+      run: pnpm validate:slides

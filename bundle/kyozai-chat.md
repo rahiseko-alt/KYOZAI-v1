@@ -24,21 +24,33 @@ shellのない環境では、textlint とHTML描画のスクリプトは使え�
 
 ## 2. 工程
 
-止まる場所は2つだけ。講座カードと、完成したスライドを講師に見せるとき。
+止まる場所は3つだけ。講座カード、役割表、完成したスライドを講師に見せるとき。
 
 | 順 | 工程 | 使うもの | 止まるか |
 |---|---|---|---|
 | 1 | 壁打ち | `kyozai-hearing` で講座カードを作る | 講師の「OK」まで止まる |
-| 2 | 中身を作る | `kyozai-slide` の Step 1〜5。講座カードを台本・資料として読む | 止まらない |
+| 2 | 中身を作る | `kyozai-slide` の Step 1〜5。講座カードを台本・資料として読む。最初に全枚の役割表を作り、全体の流れを講師と固める | 役割表で講師の了承を待つ |
 | 3 | 素材を選ぶ | `assets/packs/kyozai-standard/manifest.json` から、各スライドのアイコンを3つまで選ぶ | 止まらない |
 | 4 | 校正 | `kyozai-proofread` | 指摘が残る間は次へ進まない |
 | 5 | 凍結と描画 | `kyozai-slide` の Step 6〜10。画像生成がなければHTML描画。HTML描画では続けて `scripts/check-deck-render.mjs` を実行し、全枚を目で見る | 指摘が残る間は次へ進まない |
-| 6 | 見せる | 全枚の一覧を講師に見せる | 講師の判断を待つ |
-| 7 | 直す | `kyozai-revise`。指定されたスライドだけを変える | 止まらない |
+| 6 | 検査する | `kyozai-inspect`。役割ごとに1名の検査役が、ブラインドで全枚の画像を見る。`scripts/check-inspection.mjs` が合格するまで直す | 重い指摘が残る間は次へ進まない |
+| 7 | 見せる | 全枚の一覧を講師に見せる | 講師の判断を待つ |
+| 8 | 直す | `kyozai-revise`。指定されたスライドだけを変え、描画・機械の検査・役割ごとの検査（工程5〜6）をやり直す | 検査に合格するまで見せない |
 
 kyozai-slide は、途中確認を求めないと最後まで進む。工程2では「Step 5 まで進んで止まる」と指示して使う。
 
-講師用のカンペや持ち帰り資料が要るときは、完成後に `kyozai-support` を使う。
+### 工程2の最初に作る役割表
+
+kyozai-slide の Step 3（スライドマップ）より前に、全枚の役割表を作って全体の流れを固める。細かい言葉の整合は、流れが固まってから揃える。
+
+| 枚 | 役割（この枚がないと何が分からないか） | 言いたい一言 | 前の枚から受け取るもの | 次の枚へ渡すもの | 使うたとえ |
+|---|---|---|---|---|---|
+
+- 話が切り替わる所（例: 前半と後半）には、まとめの枚と「ここから話が変わる」と告げる枚を置く。
+- たとえを使うときは、同じ表に「たとえ → 本物」の対応を書き、1つの本物に1つのたとえだけを使う。
+- 講師に役割表を見せ、流れの了承を得てから次へ進む。
+
+講師用のカンペや持ち帰り資料が要るときは、完成後に `kyozai-support` を使う。スライドごとの読み上げ音声を作るときは `kyozai-narration` を使う。
 
 ## 3. deck-spec.json に足してよい欄
 
@@ -55,7 +67,8 @@ kyozai-slide の deck-spec.json に、次の欄を足してよい。どれも省
 - `chart` は `focus` か `evidence` で使い、項目は2〜5個、`value` は数値で書く。画面では `bullets` の代わりに出る。
 - `chart` は出典のある数字だけに使う。出典のない数字でグラフを作らない。
 - `section` に章の名前を書くと、左上に出る。
-- HTML描画で1行に収まる見出しは、全角22字くらいまで。アイコンを3つ置くと18字くらいまでになる。
+- HTML描画で1行に収まる見出しは、全角22字くらいまで。アイコンを3つ置くと18字くらいまでになる。表紙は字が大きいので、アイコンを置くと10字くらいまで。
+- イラストのある `focus` の `keyMessage` は、左の列に入るので1行10〜12字くらい。長いと折れて、検査が「短い切れ端」を知らせる。
 
 ### 図（HTML描画だけ）
 
@@ -67,6 +80,11 @@ kyozai-slide の deck-spec.json に、次の欄を足してよい。どれも省
 | `cards` | 3つの役割を分担する | `items` 3つ（`title`、`tag`、`text`、`noteTitle`、`note`、`icon`） |
 | `branch` | 結果で次の動きが分かれる | `start`、`icon`、`cases` 3つ（`when`、`then`、`note`） |
 | `stairs` | 段が上がるほど足すものが増える | `columns` 3つ（`title`、`note`、`items` 1〜3個） |
+| `table` | 比べる、年表、対応表 | `header` 2〜6列、`rows` 1〜6行（各行は `header` と同じ数）。列幅は `widths`（合計1120）、行の高さは `rowHeight`、強調する列は `highlight`（左から0、1、2…と数える）。◯△✖は大きく描く |
+| `numbers` | 大きな数字を見せる | `items` 3〜5個（`value`、`label`、`note`）。`value` は「1,000万」「1位」のように短く |
+| `layers` | 下から積み上がる層 | `layers` 2〜4個（`name`、`tag`、`text`、`note`）。下の層から書く。強調する層は `highlight` |
+
+図の下に1行だけ言い添えたいときは、スライドの `callout` に書く（青い太字で出る）。`footnote` は画面の下端に小さく出るが、出典や但し書きには使わない（検査で止まる）。
 
 文字数の目安は、`label`・`when`・`title` が6字、`note`・`text` が10字、`then` が3字まで。超えて枠に入らないときは検査が知らせるので、言葉を短くする。
 
@@ -84,6 +102,8 @@ kyozai-slide の deck-spec.json に、次の欄を足してよい。どれも省
 
 ## 4. コマンド（shellがある環境）
 
+コマンドは、すべてこのリポジトリの一番上のフォルダで実行する。deck-spec.json の全体の見本は `templates/example-deck-spec.json` にある。
+
 ```bash
 # 校正の準備（初回だけ）
 pnpm --dir tools/proofread install --frozen-lockfile --ignore-workspace
@@ -97,11 +117,31 @@ pnpm --dir tools/proofread exec textlint --config .textlintrc.json "$PWD/outputs
 # 画像生成がない環境で、HTMLに描画する
 node scripts/render-deck-html.mjs outputs/drafts/{job_id}/deck-spec.json outputs/drafts/{job_id}/slides.html
 
-# 描画した結果を実ブラウザで検査し、PNGとPDFを書き出す（はみ出しや文言の抜けがあれば終了コード2。文字を縮めず、言葉を短くして直す）
+# 描画した結果を実ブラウザで検査し、PNGとPDFを書き出す（はみ出し、文言の抜け、変な改行、見えない文字、画面の出典、PDFのページ数のずれがあれば終了コード2。文字を縮めず、言葉を短くして直す）
 node scripts/check-deck-render.mjs outputs/drafts/{job_id}/deck-spec.json outputs/drafts/{job_id}/slides.html outputs/drafts/{job_id}/images
+
+# 役割ごとの検査（kyozai-inspect）の記録が、今の版のものかを確かめる
+node scripts/check-inspection.mjs outputs/drafts/{job_id}/deck-spec.json
+
+# 読み上げ台本を1つのファイルに書き出す（kyozai-narration）
+node scripts/export-narration.mjs outputs/drafts/{job_id}/deck-spec.json outputs/drafts/{job_id}/narration.md
 ```
 
-アプリ（`apps/web`）の install が要るのは、`check-deck-render.mjs` を使うときだけ（`pnpm install`）。ブラウザは `pnpm --filter web exec playwright install chromium` で入れるか、環境変数 `KYOZAI_CHROME` に手元のChromeのパスを入れる。
+描画の前に、deck-spec.json の形を `shared/schemas/kyozai-render-deck.schema.json` で確かめる（欄の綴り間違いや使えない型は、描画せずに止まる）。`render-deck-html.mjs` が描画の前に自動で確かめる。描画せずに確かめるときは `node scripts/validate-deck.mjs <deck-spec.json>`。
+
+校正（textlint）の指摘のうち、`info` は参考。`error` と `warning` が0件になるまで直す。読み上げ台本（`narration`）も書き出しに入るので、同じく校正する。
+
+描画と検査に要るもの（依存、日本語フォント、Chromium）は、次の1コマンドでそろう。作業環境が作り直されたら、最初にこれを実行する。
+
+```bash
+bash scripts/setup-render-env.sh
+```
+
+Chromiumは、環境変数 `KYOZAI_CHROME`、Playwright公式の手順、手元にあるChromiumの順に探す。最後に表示される `export KYOZAI_CHROME=...` を実行してから描画する。コマンドごとに環境が引き継がれないAIは、毎回 `KYOZAI_CHROME=... node scripts/check-deck-render.mjs ...` のように前に付ける。
+
+このコマンドは、コミット前の自動検査（Lefthook、`lefthook.yml`）もリポジトリに入れる。スキル、手順書、描画の道具、deck-spec.json を変えてコミットすると、形と一致の検査が走る。Claude Code でこのリポジトリを使うときは、直したスライドの描画と役割ごとの検査が済むまで、完了できない（`.claude/hooks/slide-stop-check.mjs`）。
+
+改行は、ブラウザが日本語の文節で折る（`word-break: auto-phrase`）。見出しに見えない文字を入れて折る位置を変えない。
 
 ## 5. 守ること
 
@@ -110,6 +150,7 @@ node scripts/check-deck-render.mjs outputs/drafts/{job_id}/deck-spec.json output
 - 素材は `assets/packs/` にあるものだけを使う。出所のわからない画像を使わない。
 - 講座固有の資料、受講者の名前、生成した画像をこのリポジトリにコミットしない。
 - 実行していない検査を「確認済み」と書かない。
+- 言い切れない事、但し書き、講師の見方は画面に書かず `speakerNotes` へ書く。出典はdeck-spec.jsonと同じフォルダの `source/出典.md` に書き、画面（`footnote` を含む）に出さない。描画の検査が、画面の「出典：」「※」「URL」を止める。受講者に開いてもらうURLを画面に出すときだけ、その枚に `"allowUrl": true` を書く。
 
 ## 6. イラストの作り方
 
@@ -124,10 +165,36 @@ node scripts/check-deck-render.mjs outputs/drafts/{job_id}/deck-spec.json output
    文字、数字、ロゴ、透かしを入れない。描くのは1つの場面だけ。余白を広く取る。
    ```
 
-4. PNGで保存し、`deck-spec.json` と同じフォルダの中の `illustrations/` に置く。
+4. PNGで保存し、`deck-spec.json` と同じフォルダの中の `illustrations/` に置く。大きさは次でそろえる（横長3:2、1200×800）。
+
+   ```bash
+   node scripts/fit-illustration.mjs outputs/drafts/{job_id}/illustrations/slide-04.png 受け取った画像.png
+   ```
 5. 絵に文字が混ざっていないか、絵柄がそろっているか、スライドの主張と合っているかを目で見る。合わない絵だけを作り直す。
 
+Google Flow で作った絵は、縮小版ではなく全解像度で取り込む。
+
+- 一番よいのは、講師がFlowのダウンロードボタンで保存した画像を受け取ること。
+- ブラウザを操作して取るときは、画面の画像のアドレス（`img` の `src`）の末尾にある `=s512-rw` のような大きさの指定を `=s0` に替えて開くと、元の大きさ（例: 2496×1664）で表示される。ファイルとして持ち出せないときは、それを画面いっぱいに表示して上から順に拡大写真を撮り、次でつなぐ（重なった画素数を `--overlap` に書く）。
+
+  ```bash
+  node scripts/fit-illustration.mjs outputs/drafts/{job_id}/illustrations/slide-04.png 上.png 下.png --overlap 100
+  ```
+
+- 画面の小さな縮小版をそのまま使わない。線がつぶれて、スライドで粗く見える。
+
 Google Flow の操作にはGoogleアカウントへのログインが要る。ブラウザを操作できないAIは、各枚の指示文を一覧にして講師へ渡し、できた画像を受け取って配置する。実在の作品やキャラクターに似せない。
+
+## 7. 納品のしかた
+
+1. 機械の検査（`check-deck-render.mjs`）と役割ごとの検査（`check-inspection.mjs`）が両方合格した版だけを渡す。HTML描画で渡すものは、`images/slides.pdf`（名前を付け直す）と、求められたときの各枚のPNG、読み上げ台本（作ったとき）。
+2. PDFのファイル名に枚数を入れる（例: `講座名_全17枚.pdf`）。枚数が変わったら名前も変える。
+3. 前の版は消さずに、同じ講座のフォルダの `archive/` へ移し、どれが最新かを講師に伝える。
+4. 渡す前に、PDFのページ数がdeck-spec.jsonの枚数と合うことを確かめる（`check-deck-render.mjs` が確かめる）。
+
+## 8. 講座で使う版を固定するとき
+
+講座の作業で使う版は、コミット番号で固定する。`dd2a614` はイラスト・表・数字・層の図が使えないので、固定するならこの変更が入った後のコミット番号にする。固定した版を変えるときは、講師に新しいコミット番号を伝える。
 
 ---
 
@@ -753,7 +820,7 @@ textlint を動かせない場合は、手順2を飛ばし、点検表の「機�
 5. 現行finalのhashとversionを記録し、変更先を新しいdraft versionへ固定する。
 6. 対象だけを変更し、対象外を前版から引き継ぐ。対象外を再生成しない。
 7. 決定論的validatorでbefore、after、planを比較する。
-8. 意味・デザインの達成検査を加え、全検証合格時だけ新versionをfinalへ昇格する。
+8. 意味・デザインの達成検査を加える。HTML描画の講座では、直した版を描画し直し、`scripts/check-deck-render.mjs`のあとに kyozai-inspect で役割ごとの検査を全員やり直す（1語の修正でも）。`scripts/check-inspection.mjs`が合格したときだけ新versionをfinalへ昇格する。
 9. 不合格時は最大2回まで同じscopeで修正し、解消しなければ旧finalを維持する。
 
 Phase 0では、修正契約、差分検査、評価fixture、復元可能なversion計画までを扱う。画像生成APIや公開APPへ接続しない。
@@ -798,6 +865,130 @@ node .agents/skills/kyozai-revise/scripts/validate_revision.mjs --before path/to
 - 既存finalを上書き、削除する。
 - 画像だけ直して台本、時間、Support資料の影響を無視する。
 - 高機能な手動編集UIを前提にする。
+
+---
+
+<!-- 正本: .agents/skills/kyozai-inspect/SKILL.md -->
+
+# KYOZAI Inspect
+
+機械の検査（`scripts/check-deck-render.mjs`）は、はみ出しや文言の抜けしか見られない。
+初心者がどこで詰まるか、話の筋が通るか、事実が正しいかは、このSkillで人の目の代わりに確かめる。
+
+## いつ使うか
+
+- 初めて全枚を描画したあと、講師に見せる前。
+- 直したあと毎回。1語だけの修正でも、直した版で全員をやり直す。前の版の結果は使い回さない。
+- 機械の検査が0件になってから始める。
+
+## 検査役（役割ごとに1名）
+
+| 役割 | 見ること | 渡すもの |
+|---|---|---|
+| 受講者役 | 講座カードの対象者になりきり、初見でどこで詰まるか、何が分からないまま残るか | 全枚のPNGだけ |
+| 流れの検査役 | 全体の筋、前の枚から次の枚へのつなぎ、重複、わざと繰り返すべき所、厚くすべき所 | 全枚のPNGだけ |
+| 事実の検査役 | 数字・日付・名前が出典と合うか、言い切りすぎていないか | 全枚のPNGと出典ファイル |
+| デザインの検査役 | 読めない大きさ、変な改行、揃わない配置、絵と主張のずれ | 全枚のPNGだけ |
+
+受講者役は、講座カードの対象者から選ぶ。対象者が複数なら、立場の違う人を1名ずつ足す。同じ役でも人によって詰まる所が違うので、前回と同じ人物を使い回さない。
+
+| 対象者の例 | 受講者役の人物像の例 |
+|---|---|
+| 小さな店の店主 | 40代、飲食店を1人で回す、パソコンは会計ソフトだけ |
+| 事務職 | 30代、ExcelとメールはできるがAIは触ったことがない |
+| 経営者 | 50代、部下に任せたいが中身を知らない、結論を急ぐ |
+| 学生 | 20歳、スマホは得意、仕事の場面が想像しにくい |
+| シニア | 70代、新しい言葉が苦手、字が小さいと読めない |
+
+## ブラインド
+
+検査役には、会話の流れ、deck-spec.json、作った側の意図を渡さない。受講者役と流れ・デザインの検査役には、画像だけを渡す。
+作った本人（このSkillを動かしているAI）は検査役を兼ねない。サブエージェントを使えるときは役割ごとに別のサブエージェントにする。
+
+## 悪い場合から攻める
+
+各検査役に、次の読み方を必ず試させる。
+
+- 見出しだけを順に読んで、話が通じるか。
+- 1枚飛ばして見たとき、次の枚が分かるか。
+- 前提知識がまったくない人が、知らない言葉で止まらないか。
+- たとえ（比喩）を別の意味に取り違えないか。
+- スマホの小さな画面で、主な言葉が読めるか。
+- 前回の指摘で直した所を、別の角度から崩せないか。前に直した所が元に戻っていないか。
+
+## たとえの点検
+
+たとえを使う講座では、最初に「たとえ → 本物」の対応表を作り、流れの検査役に渡す。
+
+- 同じ本物を、枚によって別のたとえで呼んでいないか。
+- 同じたとえを、別の本物に使っていないか。
+- たとえの世界の常識（例: 車は整備が要る）が、本物の説明とぶつかっていないか。
+
+## 指摘の扱いと記録
+
+1. 指摘を「重い（理解が止まる・誤り）」「軽い（読みにくい）」に分ける。
+2. 重い指摘は直し、直した版で全員の検査をやり直す。軽い指摘は直すか、直さない理由を書く。
+3. 講師の言葉と食い違う直しはしない。講師に聞く。
+4. 結果を、deck-spec.json と同じフォルダの `inspection/ledger.json` に書く。
+
+```json
+{
+  "screenSha256": "（node -e で check-inspection.mjs の screenSha256 を使う。画面の欄だけのハッシュ）",
+  "inspectedAt": "2027-01-02T12:00:00+09:00",
+  "inspectors": [
+    { "role": "受講者", "persona": "40代の店主", "blind": true, "findings": 5, "severeOpen": 0 },
+    { "role": "流れ", "blind": true, "findings": 2, "severeOpen": 0 },
+    { "role": "事実", "blind": true, "findings": 1, "severeOpen": 0 },
+    { "role": "デザイン", "blind": true, "findings": 0, "severeOpen": 0 }
+  ]
+}
+```
+
+`screenSha256` は `node scripts/check-inspection.mjs --hash <deck-spec.json>` で出す。講師台本と読み上げ台本はハッシュに入らないので、台本だけを直しても再検査にはならない。画面の文言を1語でも直したら再検査になる。
+
+`node scripts/check-inspection.mjs <deck-spec.json>` で、記録が今の画面に対するものか、4役がそろっているか、重い指摘が残っていないかを確かめる。合格するまで講師に見せない。
+
+## この記録の限り
+
+`check-inspection.mjs` とフックが確かめられるのは、記録が今の画面（文言とイラスト）のものか、4役がそろっているか、重い指摘が残っていないか、だけ。検査を本当にしたかは確かめられない。記録は、実際に検査役を動かした結果だけを書く。
+
+## 禁止
+
+- 機械の検査だけで「確認済み」と書く。
+- 1人の検査役に全部の役割を兼ねさせる。
+- 前の版の検査結果を、直した版の結果として使う。
+- 実際に見ていない枚を「問題なし」と書く。
+- 検査をしていないのに inspection/ledger.json を書く。
+
+---
+
+<!-- 正本: .agents/skills/kyozai-narration/SKILL.md -->
+
+# KYOZAI Narration
+
+## 手順
+
+1. 内容を凍結し、描画と役割ごとの検査（kyozai-inspect）が終わった版を使う。`narration` は画面に出ないので、足しても検査のやり直しにはならない。
+2. 各スライドの `narration` に、読み上げる文を書く。
+   - 画面の文字、`speakerNotes`、出典ファイルと食い違うことを書かない。数字は出典の言い方に合わせる（例: 「1,000万人超」は「1000万人を超える人」）。
+   - 画面にない話を足すときは、`speakerNotes` か出典にあるものだけにする。
+   - 話し言葉の平易な日本語で、1枚30秒〜1分（約150〜300字）を目安にする。
+   - 1文を短く切る。かっこ、記号、URLは読み上げられるので書かない。
+3. 講座だけの読み方は、deck-spec.json の `narrationReadings` に `{ "from": "表記", "to": "読み" }` で足す。よく出る表記は `presets/readings-ja.json` にある。
+4. 書き出す。
+
+```bash
+node scripts/export-narration.mjs outputs/drafts/{job_id}/deck-spec.json outputs/drafts/{job_id}/narration.md
+```
+
+5. 指摘（台本のない枚、英字の残り）が0件になるまで直す。英字が残ったら、その表記を `narrationReadings` に足す。
+6. 書き出したファイルを、講師へそのまま渡す。各枚の「## 」見出しの下の文だけを音声合成に貼れば、1枚分の音声になる。
+
+## 守ること
+
+- 表示の文言は変えない。台本のために画面を直したくなったら、kyozai-revise で直し、検査をやり直す。
+- 料金や申し込みなど、講師が画面で言わないと決めた話を台本に足さない。
+- 読み方を音声合成の発音辞書で指定する方法もある。講師がその設定を使っていないときは、台本の表記で直す。
 
 ---
 

@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://kyozai.local/schemas/kyozai-render-deck.schema.json",
+  "title": "KYOZAI HTML描画用 deck-spec",
+  "description": "scripts/render-deck-html.mjs が描画前に確かめる形。欄の綴り間違いや型の違いを、描画の前に止める。",
+  "type": "object",
+  "required": ["title", "slides"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1 },
+    "designProfile": { "type": "string" },
+    "processContract": {},
+    "targetAudience": {},
+    "totalScriptCharacters": { "type": "integer" },
+    "totalDurationSeconds": { "type": "integer" },
+    "narrationReadings": {
+      "type": "array",
+      "items": { "type": "object", "required": ["from", "to"], "properties": { "from": { "type": "string", "minLength": 1 }, "to": { "type": "string", "minLength": 1 } }, "additionalProperties": false }
+    },
+    "slides": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["number", "title", "layoutFamily"],
+        "properties": {
+          "number": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "section": { "type": "string" },
+          "theme": { "type": "string" },
+          "role": { "type": "string" },
+          "layoutFamily": { "enum": ["cover", "focus", "compare", "sequence", "evidence", "checklist", "action"] },
+          "labels": { "type": "array", "items": { "type": "string" }, "maxItems": 2 },
+          "keyMessage": { "type": "string" },
+          "bullets": { "type": "array", "items": { "type": "string", "minLength": 1 }, "maxItems": 5 },
+          "speakerNotes": { "type": "string" },
+          "narration": { "type": "string" },
+          "callout": { "type": "string", "minLength": 1 },
+          "footnote": { "type": "string", "minLength": 1 },
+          "allowUrl": { "type": "boolean" },
+          "scriptCharacters": { "type": "integer" },
+          "durationSeconds": { "type": "integer" },
+          "assets": {
+            "type": ["object", "null"],
+            "properties": {
+              "icons": { "type": "array", "items": { "type": "string" }, "maxItems": 3 },
+              "illustration": { "type": "object", "required": ["file", "alt"], "properties": { "file": { "type": "string", "minLength": 1 }, "alt": { "type": "string", "minLength": 1 } }, "additionalProperties": false }
+            },
+            "additionalProperties": false
+          },
+          "chart": { "type": "object", "required": ["type", "items"] },
+          "diagram": {
+            "type": "object",
+            "required": ["type"],
+            "properties": { "type": { "enum": ["loop", "cards", "branch", "table", "numbers", "layers", "stairs"] }, "caption": { "type": "string" } }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
