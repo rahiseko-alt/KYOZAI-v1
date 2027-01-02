@@ -20,3 +20,10 @@ test("置き換えた表記を表にする", () => {
   assert.match(markdown, /\| Claude \| クロード \|/);
   assert.doesNotMatch(markdown, /\| AI \|/);
 });
+
+test("英単語の一部は置き換えず、元の語のまま指摘する。全角も拾う", () => {
+  const deck = { title: "t", slides: [{ number: 1, title: "表紙", narration: "OpenAIとMetaverseとＡＩ。\n## 見出しのような行" }] };
+  const { markdown, issues } = buildNarration(deck, [...readings, { from: "Meta", to: "メタ" }]);
+  assert.match(markdown, /OpenAIとMetaverseとエーアイ。\n見出しのような行/);
+  assert.deepEqual(issues, ["slide 1: 英字が残っています（読み間違いのもと）: OpenAI, Metaverse"]);
+});

@@ -1,4 +1,4 @@
-// 役割ごとの検査（kyozai-inspect）の記録が、今の deck-spec.json に対するものかを確かめる。
+// 役割ごとの検査（kyozai-inspect）の記録が、今の deck-spec.json の画面に対するものかを確かめる。
 // 使い方: node scripts/check-inspection.mjs <deck-spec.json> [<deck-spec.json> ...]
 // 記録がない・古い・4役がそろわない・重い指摘が残る、のどれかなら終了コード2。
 import { createHash } from "node:crypto";
@@ -8,23 +8,36 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 export const ROLES = ["受講者", "流れ", "事実", "デザイン"];
+// 画面に出ない欄（講師台本、読み上げ台本、読み方の辞書）は、ハッシュに含めない。台本を足しても再検査にならない。
+const OFF_SCREEN = new Set(["speakerNotes", "narration", "narrationReadings", "scriptCharacters", "durationSeconds", "totalScriptCharacters", "totalDurationSeconds"]);
+const stable = (value) => (Array.isArray(value) ? value.map(stable) : value && typeof value === "object"
+  ? Object.fromEntries(Object.keys(value).filter((key) => !OFF_SCREEN.has(key)).sort().map((key) => [key, stable(value[key])])) : value);
+
+export function screenSha256(deck) {
+  const parsed = typeof deck === "string" ? JSON.parse(deck) : deck;
+  return createHash("sha256").update(JSON.stringify(stable(parsed))).digest("hex");
+}
 
 export function inspectionIssues(deckText, ledger) {
   if (!ledger) return ["検査の記録（inspection/ledger.json）がありません。kyozai-inspect を通してください"];
   const issues = [];
-  const sha = createHash("sha256").update(deckText).digest("hex");
-  if (ledger.deckSha256 !== sha) issues.push("検査の記録が今の deck-spec.json のものではありません（直したあとの再検査が要ります）");
+  if (ledger.screenSha256 !== screenSha256(deckText)) issues.push("検査の記録が今の画面のものではありません（直したあとの再検査が要ります）");
   const inspectors = Array.isArray(ledger.inspectors) ? ledger.inspectors : [];
   for (const role of ROLES) if (!inspectors.some((item) => item.role === role)) issues.push(`検査役「${role}」の記録がありません`);
   for (const item of inspectors) {
     if (item.blind !== true) issues.push(`検査役「${item.role}」がブラインドではありません`);
-    if (Number(item.severeOpen) > 0) issues.push(`検査役「${item.role}」の重い指摘が ${item.severeOpen} 件残っています`);
+    if (!Number.isInteger(item.severeOpen) || item.severeOpen < 0) issues.push(`検査役「${item.role}」の severeOpen を0以上の整数で書いてください`);
+    else if (item.severeOpen > 0) issues.push(`検査役「${item.role}」の重い指摘が ${item.severeOpen} 件残っています`);
   }
   return issues;
 }
 
 async function main() {
   const inputs = process.argv.slice(2);
+  if (inputs[0] === "--hash") {
+    for (const input of inputs.slice(1)) console.log(screenSha256(await readFile(input, "utf8")));
+    return;
+  }
   if (!inputs.length) throw new Error("使い方: node scripts/check-inspection.mjs <deck-spec.json> [<deck-spec.json> ...]");
   let total = 0;
   for (const input of inputs) {

@@ -1,7 +1,8 @@
 // deck-spec.json の表示文言と講師台本を、textlintへ渡せるMarkdownへ書き出す。
 // 使い方: node scripts/export-deck-text.mjs <deck-spec.json> <出力.md>
 // 表示文言の長さ（スマホ全体表示で読めるか）もここで機械検査し、超えた行を標準エラーへ出す。
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 import process from "node:process";
 import { diagramTexts } from "./render-deck-html.mjs";
 
@@ -29,6 +30,7 @@ function toMarkdown(deck) {
     for (const text of [...(slide.labels ?? []), ...diagramTexts(slide.diagram)]) lines.push(`- ${text}`);
     if ((slide.bullets ?? []).length || (slide.labels ?? []).length || slide.diagram) lines.push("");
     if (slide.speakerNotes) lines.push(`### 台本 ${slide.number}`, "", slide.speakerNotes, "");
+    if (slide.narration) lines.push(`### 読み上げ ${slide.number}`, "", slide.narration, "");
   }
   return `${lines.join("\n").trimEnd()}\n`;
 }
@@ -38,6 +40,7 @@ async function main() {
   if (!input || !output) throw new Error("使い方: node scripts/export-deck-text.mjs <deck-spec.json> <出力.md>");
   const deck = JSON.parse(await readFile(input, "utf8"));
   if (!Array.isArray(deck.slides)) throw new Error("deck-spec.json に slides がありません");
+  await mkdir(path.dirname(path.resolve(output)), { recursive: true });
   await writeFile(output, toMarkdown(deck), "utf8");
   const issues = deck.slides.flatMap(lengthIssues);
   for (const issue of issues) console.error(issue);

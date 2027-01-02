@@ -36,6 +36,7 @@
           "narration": { "type": "string" },
           "callout": { "type": "string", "minLength": 1 },
           "footnote": { "type": "string", "minLength": 1 },
+          "allowUrl": { "type": "boolean" },
           "scriptCharacters": { "type": "integer" },
           "durationSeconds": { "type": "integer" },
           "assets": {

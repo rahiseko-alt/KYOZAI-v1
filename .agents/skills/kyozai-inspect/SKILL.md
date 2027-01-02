@@ -66,7 +66,7 @@ description: KYOZAI Inspect。描画したスライドを、役割ごとに1名�
 
 ```json
 {
-  "deckSha256": "（deck-spec.jsonのSHA-256）",
+  "screenSha256": "（node -e で check-inspection.mjs の screenSha256 を使う。画面の欄だけのハッシュ）",
   "inspectedAt": "2027-01-02T12:00:00+09:00",
   "inspectors": [
     { "role": "受講者", "persona": "40代の店主", "blind": true, "findings": 5, "severeOpen": 0 },
@@ -77,7 +77,9 @@ description: KYOZAI Inspect。描画したスライドを、役割ごとに1名�
 }
 ```
 
-`node scripts/check-inspection.mjs <deck-spec.json>` で、記録が今のdeck-spec.jsonに対するものか、4役がそろっているか、重い指摘が残っていないかを確かめる。合格するまで講師に見せない。
+`screenSha256` は `node scripts/check-inspection.mjs --hash <deck-spec.json>` で出す。講師台本と読み上げ台本はハッシュに入らないので、台本だけを直しても再検査にはならない。画面の文言を1語でも直したら再検査になる。
+
+`node scripts/check-inspection.mjs <deck-spec.json>` で、記録が今の画面に対するものか、4役がそろっているか、重い指摘が残っていないかを確かめる。合格するまで講師に見せない。
 
 ## 禁止
 

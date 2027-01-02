@@ -43,7 +43,7 @@ function iconAt(icons, id, x, y, size, color) {
 }
 
 const label = (x, y, text, { size = 30, color = BLACK, anchor = "middle", weight = 800 } = {}) =>
-  text ? `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" text-anchor="${anchor}" font-weight="${weight}">${escapeHtml(text)}</text>` : "";
+  text !== undefined && text !== null && text !== "" ? `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" text-anchor="${anchor}" font-weight="${weight}">${escapeHtml(text)}</text>` : "";
 const box = (x, y, width, height, fill = SOFT) => `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="6" fill="${fill}"/>`;
 const arrow = (d) => `<path d="${d}" fill="none" stroke="${BLUE}" stroke-width="5" marker-end="url(#kz-arrow)"/>`;
 
@@ -168,8 +168,8 @@ function renderDiagram(diagram, icons) {
 // 図の中に出す文字。文言の照合に使うので、描画と同じ場所で定義する。
 export function diagramTexts(diagram) {
   if (!diagram) return [];
-  const skip = new Set(["type", "icon", "caption"]);
-  const collect = (value) => (typeof value === "string" ? [value] : value && typeof value === "object" ? Object.entries(value).flatMap(([key, item]) => (skip.has(key) ? [] : collect(item))) : []);
+  const skip = new Set(["type", "icon", "caption", "widths", "rowHeight", "highlight", "firstWidth"]);
+  const collect = (value) => (typeof value === "string" ? [value] : typeof value === "number" ? [String(value)] : value && typeof value === "object" ? Object.entries(value).flatMap(([key, item]) => (skip.has(key) ? [] : collect(item))) : []);
   return collect(diagram);
 }
 
@@ -307,8 +307,12 @@ export async function validateDeck(deck) {
   const { default: Ajv } = await import("ajv");
   const schema = JSON.parse(await readFile(new URL("../shared/schemas/kyozai-render-deck.schema.json", import.meta.url), "utf8"));
   const validate = new Ajv({ allErrors: true, strict: false }).compile(schema);
-  if (validate(deck)) return;
+  const numbers = Array.isArray(deck?.slides) ? deck.slides.map((slide) => slide?.number) : [];
+  const duplicated = numbers.filter((number, index) => numbers.indexOf(number) !== index);
+  if (validate(deck) && !duplicated.length) return;
+  if (!validate.errors) validate.errors = [];
   const lines = validate.errors.map((error) => `${error.instancePath || "(全体)"} ${error.message}${error.params?.additionalProperty ? `: ${error.params.additionalProperty}` : ""}${error.params?.allowedValues ? `（使えるもの: ${error.params.allowedValues.join(", ")}）` : ""}`);
+  if (duplicated.length) lines.push(`slides の number が重なっています: ${[...new Set(duplicated)].join(", ")}`);
   throw new Error(`deck-spec.json の形が違います:\n${lines.join("\n")}`);
 }
 

@@ -30,7 +30,7 @@ if [ -d .git ]; then pnpm hooks:install >/dev/null && note "コミット前の�
 # 2) 日本語フォント（無いと文字が豆腐になり、はみ出し検査も狂う）
 if fc-list 2>/dev/null | grep -q "Noto Sans CJK JP\|Noto Sans JP"; then
   note "日本語フォント: あり"
-elif command -v apt-get >/dev/null 2>&1 && as_root apt-get install -y fonts-noto-cjk >/dev/null; then
+elif command -v apt-get >/dev/null 2>&1 && as_root apt-get update -qq >/dev/null && as_root apt-get install -y fonts-noto-cjk >/dev/null; then
   note "日本語フォント: fonts-noto-cjk を入れました"
 else
   die "日本語フォント（Noto Sans CJK JP）を入れてください。apt が使えない環境では、OSのフォント追加の手順に従ってください"
@@ -44,7 +44,10 @@ if [ -z "$chrome" ]; then
     note "Chromium: Playwright公式の手順で入れました"
   else
     for candidate in "$(command -v chromium || true)" "$(command -v chromium-browser || true)" "$(command -v google-chrome || true)" /tmp/chromium; do
-      if [ -n "$candidate" ] && [ -x "$candidate" ]; then chrome="$candidate"; break; fi
+      [ -n "$candidate" ] && [ -x "$candidate" ] || continue
+      # 誰でも書ける場所の実行ファイルは、自分のもので、ほかの人が書き換えられないときだけ使う。
+      if [ "$candidate" = /tmp/chromium ] && { [ ! -O "$candidate" ] || [ -n "$(find "$candidate" -perm -o+w)" ]; }; then continue; fi
+      chrome="$candidate"; break
     done
     [ -n "$chrome" ] || die "Chromiumを入れられませんでした。ダウンロードが塞がれている環境では、ChromeかChromiumを入れて KYOZAI_CHROME にパスを入れてください"
     note "Chromium: Playwrightのダウンロードが使えないため、手元の $chrome を使います"

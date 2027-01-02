@@ -19,6 +19,7 @@ async function main() {
   const tiles = await Promise.all(inputs.map(async (file) => ({ file, meta: await sharp(file).metadata() })));
   const width = tiles[0].meta.width;
   if (tiles.some((tile) => tile.meta.width !== width)) throw new Error("つなぐ画像は、すべて同じ幅にしてください");
+  if (tiles.length > 1 && tiles.some((tile) => overlap >= tile.meta.height)) throw new Error(`--overlap（${overlap}）は、どの画像の高さよりも小さくしてください`);
   let top = 0;
   const layers = tiles.map((tile, index) => {
     const layer = { input: tile.file, top: index === 0 ? 0 : top - overlap, left: 0 };

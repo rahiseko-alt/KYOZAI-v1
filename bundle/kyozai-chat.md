@@ -56,7 +56,8 @@ kyozai-slide の deck-spec.json に、次の欄を足してよい。どれも省
 - `chart` は `focus` か `evidence` で使い、項目は2〜5個、`value` は数値で書く。画面では `bullets` の代わりに出る。
 - `chart` は出典のある数字だけに使う。出典のない数字でグラフを作らない。
 - `section` に章の名前を書くと、左上に出る。
-- HTML描画で1行に収まる見出しは、全角22字くらいまで。アイコンを3つ置くと18字くらいまでになる。
+- HTML描画で1行に収まる見出しは、全角22字くらいまで。アイコンを3つ置くと18字くらいまでになる。表紙は字が大きいので、アイコンを置くと10字くらいまで。
+- イラストのある `focus` の `keyMessage` は、左の列に入るので1行10〜12字くらい。長いと折れて、検査が「短い切れ端」を知らせる。
 
 ### 図（HTML描画だけ）
 
@@ -68,7 +69,7 @@ kyozai-slide の deck-spec.json に、次の欄を足してよい。どれも省
 | `cards` | 3つの役割を分担する | `items` 3つ（`title`、`tag`、`text`、`noteTitle`、`note`、`icon`） |
 | `branch` | 結果で次の動きが分かれる | `start`、`icon`、`cases` 3つ（`when`、`then`、`note`） |
 | `stairs` | 段が上がるほど足すものが増える | `columns` 3つ（`title`、`note`、`items` 1〜3個） |
-| `table` | 比べる、年表、対応表 | `header` 2〜6列、`rows` 1〜6行（各行は `header` と同じ数）。列幅は `widths`（合計1120）、行の高さは `rowHeight`、強調する列は `highlight`。◯△✖は大きく描く |
+| `table` | 比べる、年表、対応表 | `header` 2〜6列、`rows` 1〜6行（各行は `header` と同じ数）。列幅は `widths`（合計1120）、行の高さは `rowHeight`、強調する列は `highlight`（左から0、1、2…と数える）。◯△✖は大きく描く |
 | `numbers` | 大きな数字を見せる | `items` 3〜5個（`value`、`label`、`note`）。`value` は「1,000万」「1位」のように短く |
 | `layers` | 下から積み上がる層 | `layers` 2〜4個（`name`、`tag`、`text`、`note`）。下の層から書く。強調する層は `highlight` |
 
@@ -113,7 +114,9 @@ node scripts/check-inspection.mjs outputs/drafts/{job_id}/deck-spec.json
 node scripts/export-narration.mjs outputs/drafts/{job_id}/deck-spec.json outputs/drafts/{job_id}/narration.md
 ```
 
-描画の前に、deck-spec.json の形を `shared/schemas/kyozai-render-deck.schema.json` で確かめる（欄の綴り間違いや使えない型は、描画せずに止まる）。
+描画の前に、deck-spec.json の形を `shared/schemas/kyozai-render-deck.schema.json` で確かめる（欄の綴り間違いや使えない型は、描画せずに止まる）。`render-deck-html.mjs` が描画の前に自動で確かめる。描画せずに確かめるときは `node scripts/validate-deck.mjs <deck-spec.json>`。
+
+校正（textlint）の指摘のうち、`info` は参考。`error` と `warning` が0件になるまで直す。読み上げ台本（`narration`）も書き出しに入るので、同じく校正する。
 
 描画と検査に要るもの（依存、日本語フォント、Chromium）は、次の1コマンドでそろう。作業環境が作り直されたら、最初にこれを実行する。
 
@@ -121,7 +124,9 @@ node scripts/export-narration.mjs outputs/drafts/{job_id}/deck-spec.json outputs
 bash scripts/setup-render-env.sh
 ```
 
-Chromiumは、環境変数 `KYOZAI_CHROME`、Playwright公式の手順、手元にあるChromiumの順に探す。最後に表示される `export KYOZAI_CHROME=...` を実行してから描画する。
+Chromiumは、環境変数 `KYOZAI_CHROME`、Playwright公式の手順、手元にあるChromiumの順に探す。最後に表示される `export KYOZAI_CHROME=...` を実行してから描画する。コマンドごとに環境が引き継がれないAIは、毎回 `KYOZAI_CHROME=... node scripts/check-deck-render.mjs ...` のように前に付ける。
+
+このコマンドは、コミット前の自動検査（Lefthook、`lefthook.yml`）もリポジトリに入れる。スキル、手順書、描画の道具、deck-spec.json を変えてコミットすると、形と一致の検査が走る。Claude Code でこのリポジトリを使うときは、直したスライドの描画と役割ごとの検査が済むまで、完了できない（`.claude/hooks/slide-stop-check.mjs`）。
 
 改行は、ブラウザが日本語の文節で折る（`word-break: auto-phrase`）。見出しに見えない文字を入れて折る位置を変えない。
 
@@ -323,7 +328,7 @@ YouTube URLが入力された場合は、別Skillの存在を探し直さず、�
 10. **標準配色を固定**: 背景は白、本文は黒、強調は鮮明な青、補助は薄いグレーとする。ロゴや装飾的なブランド表現は、ユーザーが明示した場合だけ追加する。
 11. **表紙とCTAを必須化**: 全デッキの先頭に動画固有の表紙、末尾に受講後の具体的行動を示すCTAスライドを必ず入れる。
 12. **共通profileを守る**: 標準案件では`references/kyozai-design-profile.json`を読み、配色やlayout familyを独自解釈で置き換えない。
-13. **言い切れない事は画面に書かない**: 根拠が弱い事、但し書き、講師の見方は`speakerNotes`へ書く。出典はdeck-spec.jsonと同じフォルダの`source/出典.md`に書き、画面（`footnote`を含む）に出さない。描画の検査が、画面の「出典」「※」「URL」を止める。
+13. **言い切れない事は画面に書かない**: 根拠が弱い事、但し書き、講師の見方は`speakerNotes`へ書く。出典はdeck-spec.jsonと同じフォルダの`source/出典.md`に書き、画面（`footnote`を含む）に出さない。描画の検査が、画面の「出典：」「※」「URL」を止める。受講者に開いてもらうURLを画面に出すときだけ、その枚に `"allowUrl": true` を書く。
 
 ## ワークフロー
 
@@ -924,7 +929,7 @@ node .agents/skills/kyozai-revise/scripts/validate_revision.mjs --before path/to
 
 ```json
 {
-  "deckSha256": "（deck-spec.jsonのSHA-256）",
+  "screenSha256": "（node -e で check-inspection.mjs の screenSha256 を使う。画面の欄だけのハッシュ）",
   "inspectedAt": "2027-01-02T12:00:00+09:00",
   "inspectors": [
     { "role": "受講者", "persona": "40代の店主", "blind": true, "findings": 5, "severeOpen": 0 },
@@ -935,7 +940,9 @@ node .agents/skills/kyozai-revise/scripts/validate_revision.mjs --before path/to
 }
 ```
 
-`node scripts/check-inspection.mjs <deck-spec.json>` で、記録が今のdeck-spec.jsonに対するものか、4役がそろっているか、重い指摘が残っていないかを確かめる。合格するまで講師に見せない。
+`screenSha256` は `node scripts/check-inspection.mjs --hash <deck-spec.json>` で出す。講師台本と読み上げ台本はハッシュに入らないので、台本だけを直しても再検査にはならない。画面の文言を1語でも直したら再検査になる。
+
+`node scripts/check-inspection.mjs <deck-spec.json>` で、記録が今の画面に対するものか、4役がそろっているか、重い指摘が残っていないかを確かめる。合格するまで講師に見せない。
 
 ## 禁止
 
@@ -952,7 +959,7 @@ node .agents/skills/kyozai-revise/scripts/validate_revision.mjs --before path/to
 
 ## 手順
 
-1. 内容を凍結し、描画と役割ごとの検査（kyozai-inspect）が終わった版を使う。
+1. 内容を凍結し、描画と役割ごとの検査（kyozai-inspect）が終わった版を使う。`narration` は画面に出ないので、足しても検査のやり直しにはならない。
 2. 各スライドの `narration` に、読み上げる文を書く。
    - 画面の文字、`speakerNotes`、出典ファイルと食い違うことを書かない。数字は出典の言い方に合わせる（例: 「1,000万人超」は「1000万人を超える人」）。
    - 画面にない話を足すときは、`speakerNotes` か出典にあるものだけにする。

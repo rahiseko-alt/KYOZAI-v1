@@ -12,10 +12,15 @@ const HIDDEN = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
 
 export function applyReadings(text, readings) {
   const sorted = [...readings].sort((a, b) => b.from.length - a.from.length);
-  let result = String(text).replace(HIDDEN, "");
+  // 全角英数（ＡＩなど）は半角にそろえ、見えない文字を消す。
+  let result = String(text).normalize("NFKC").replace(HIDDEN, "");
   const used = new Set();
   for (const { from, to } of sorted) {
-    const pattern = new RegExp(from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+    const escaped = from.normalize("NFKC").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    // 英字で始まる・終わる表記は、英単語の一部では置き換えない（Metaverse、OpenAI、MAIL など）。
+    const head = /^[A-Za-z0-9]/.test(from) ? "(?<![A-Za-z0-9])" : "";
+    const tail = /[A-Za-z0-9]$/.test(from) ? "(?![A-Za-z0-9])" : "";
+    const pattern = new RegExp(`${head}${escaped}${tail}`, "g");
     if (pattern.test(result)) used.add(`${from}\t${to}`);
     result = result.replace(pattern, to);
   }
@@ -35,9 +40,11 @@ export function buildNarration(deck, readings) {
     }
     const converted = applyReadings(slide.narration, readings);
     converted.used.forEach((item) => used.add(item));
-    const latin = converted.text.match(/[A-Za-z]+/g);
+    const latin = converted.text.match(/[A-Za-z][A-Za-z0-9]*/g);
     if (latin) issues.push(`slide ${slide.number}: 英字が残っています（読み間違いのもと）: ${[...new Set(latin)].join(", ")}`);
-    sections.push(`## ${number} ${title}`, "", converted.text.trim(), "");
+    // 台本の中の「#」で始まる行は見出しと区別がつかないので、記号を外す。
+    const body = converted.text.trim().replace(/^#+\s*/gm, "");
+    sections.push(`## ${number} ${title}`, "", body, "");
   }
   const table = [...used].map((item) => item.split("\t")).map(([from, to]) => `| ${from} | ${to} |`);
   const head = [`# ${applyReadings(deck.title ?? "講座", readings).text.replace(/^#\s*/, "")} 読み上げ台本（全${deck.slides.length}枚）`, "",
