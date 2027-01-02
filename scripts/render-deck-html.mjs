@@ -304,7 +304,15 @@ function assertSlide(slide) {
 
 // 描画の前に、shared/schemas/kyozai-render-deck.schema.json の形と合うかを確かめる（欄の綴り間違いを止める）。
 export async function validateDeck(deck) {
-  const { default: Ajv } = await import("ajv");
+  const loadAjv = () => import("ajv");
+  let Ajv;
+  try {
+    ({ default: Ajv } = await loadAjv());
+  } catch (error) {
+    const { ensureRenderEnv } = await import("./ensure-render-env.mjs");
+    if (!ensureRenderEnv("形の検査の道具（ajv）が入っていない")) throw error;
+    ({ default: Ajv } = await loadAjv());
+  }
   const schema = JSON.parse(await readFile(new URL("../shared/schemas/kyozai-render-deck.schema.json", import.meta.url), "utf8"));
   const validate = new Ajv({ allErrors: true, strict: false }).compile(schema);
   const numbers = Array.isArray(deck?.slides) ? deck.slides.map((slide) => slide?.number) : [];

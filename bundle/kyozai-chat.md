@@ -12,9 +12,13 @@ shellのない環境では、textlint とHTML描画のスクリプトは使え�
 このリポジトリを取得したAIが、講座スライドを作るときに最初に読む1枚。
 ここに書いた順番で、`.agents/skills/` のSkillを使う。
 
+講師は非エンジニアで、コマンドを自分では実行できない。この手順書のコマンドは、すべてAIが自分で実行する。講師にコマンドの実行や環境の準備を頼まない。
+
 開発（アプリ、Gate、Cloudflare、CI）の決まりは `AGENTS.md` にある。スライドを作るだけなら、`AGENTS.md` のGateや開発手順は読まなくてよく、守る必要もない。秘密情報と第三者の個人情報を扱わない決まりだけは、スライド作りでも守る。
 
 ## 1. 環境を確かめる
+
+shellのある環境では、最初に `bash scripts/setup-render-env.sh` を実行する（Claude Codeでは会話の始まりに自動で走る）。描画に要るものがそろい、そろっていれば数秒で終わる。
 
 | 確かめること | ある場合 | ない場合 |
 |---|---|---|
@@ -67,6 +71,7 @@ kyozai-slide の deck-spec.json に、次の欄を足してよい。どれも省
 - `chart` は `focus` か `evidence` で使い、項目は2〜5個、`value` は数値で書く。画面では `bullets` の代わりに出る。
 - `chart` は出典のある数字だけに使う。出典のない数字でグラフを作らない。
 - `section` に章の名前を書くと、左上に出る。
+- `narration` に、その枚の読み上げ台本を書ける（画面には出ない。`kyozai-narration`）。講座だけの読み方は、deck-spec.json の一番上に `narrationReadings` で足す。
 - HTML描画で1行に収まる見出しは、全角22字くらいまで。アイコンを3つ置くと18字くらいまでになる。表紙は字が大きいので、アイコンを置くと10字くらいまで。
 - イラストのある `focus` の `keyMessage` は、左の列に入るので1行10〜12字くらい。長いと折れて、検査が「短い切れ端」を知らせる。
 
@@ -105,8 +110,8 @@ kyozai-slide の deck-spec.json に、次の欄を足してよい。どれも省
 コマンドは、すべてこのリポジトリの一番上のフォルダで実行する。deck-spec.json の全体の見本は `templates/example-deck-spec.json` にある。
 
 ```bash
-# 校正の準備（初回だけ）
-pnpm --dir tools/proofread install --frozen-lockfile --ignore-workspace
+# 描画・検査・校正に要るものをそろえる（Claude Codeでは会話の始まりに自動で走る）
+bash scripts/setup-render-env.sh
 
 # 表示文言と台本を書き出し、行の長さを検査する
 node scripts/export-deck-text.mjs outputs/drafts/{job_id}/deck-spec.json outputs/drafts/{job_id}/proofread/deck-text.md
@@ -131,13 +136,13 @@ node scripts/export-narration.mjs outputs/drafts/{job_id}/deck-spec.json outputs
 
 校正（textlint）の指摘のうち、`info` は参考。`error` と `warning` が0件になるまで直す。読み上げ台本（`narration`）も書き出しに入るので、同じく校正する。
 
-描画と検査に要るもの（依存、日本語フォント、Chromium）は、次の1コマンドでそろう。作業環境が作り直されたら、最初にこれを実行する。
+描画と検査に要るもの（依存、日本語フォント、Chromium）は、次の1コマンドでそろう。Claude Code では会話が始まるたびに自動で走る。ほかのAIは、作業の最初に自分で実行する。描画と検査の道具も、足りないものがあれば自分でこれを実行してからやり直す。
 
 ```bash
 bash scripts/setup-render-env.sh
 ```
 
-Chromiumは、環境変数 `KYOZAI_CHROME`、Playwright公式の手順、手元にあるChromiumの順に探す。最後に表示される `export KYOZAI_CHROME=...` を実行してから描画する。コマンドごとに環境が引き継がれないAIは、毎回 `KYOZAI_CHROME=... node scripts/check-deck-render.mjs ...` のように前に付ける。
+Chromiumは、環境変数 `KYOZAI_CHROME`、前に見つけたもの、Playwright公式の手順、手元にあるChromium、npmの配布パッケージ（`@sparticuz/chromium`）の順に探す。見つけたパスは `.kyozai/env.json` に残り、描画の検査が自動で使うので、`KYOZAI_CHROME` を毎回付けなくてよい。
 
 このコマンドは、コミット前の自動検査（Lefthook、`lefthook.yml`）もリポジトリに入れる。スキル、手順書、描画の道具、deck-spec.json を変えてコミットすると、形と一致の検査が走る。Claude Code でこのリポジトリを使うときは、直したスライドの描画と役割ごとの検査が済むまで、完了できない（`.claude/hooks/slide-stop-check.mjs`）。
 
@@ -194,7 +199,7 @@ Google Flow の操作にはGoogleアカウントへのログインが要る。�
 
 ## 8. 講座で使う版を固定するとき
 
-講座の作業で使う版は、コミット番号で固定する。`dd2a614` はイラスト・表・数字・層の図が使えないので、固定するならこの変更が入った後のコミット番号にする。固定した版を変えるときは、講師に新しいコミット番号を伝える。
+講座の作業で使う版は、コミット番号で固定する。今の固定版は `a8868d1`（2027年1月2日）。`dd2a614` はイラスト・表・数字・層の図が使えない。固定した版を変えるときは、講師に新しいコミット番号を伝える。
 
 ---
 

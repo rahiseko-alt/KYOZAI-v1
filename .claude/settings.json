@@ -10,6 +10,17 @@
     ]
   },
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/setup-render-env.sh\" --session-start",
+            "timeout": 900
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
