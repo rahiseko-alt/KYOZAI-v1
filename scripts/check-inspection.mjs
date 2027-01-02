@@ -2,6 +2,7 @@
 // 使い方: node scripts/check-inspection.mjs <deck-spec.json> [<deck-spec.json> ...]
 // 記録がない・古い・4役がそろわない・重い指摘が残る、のどれかなら終了コード2。
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
@@ -13,16 +14,25 @@ const OFF_SCREEN = new Set(["speakerNotes", "narration", "narrationReadings", "s
 const stable = (value) => (Array.isArray(value) ? value.map(stable) : value && typeof value === "object"
   ? Object.fromEntries(Object.keys(value).filter((key) => !OFF_SCREEN.has(key)).sort().map((key) => [key, stable(value[key])])) : value);
 
-export function screenSha256(deck) {
+// deckDir を渡すと、イラスト画像の中身もハッシュに入れる（画像を差し替えたら再検査になる）。
+export function screenSha256(deck, deckDir = null) {
   const parsed = typeof deck === "string" ? JSON.parse(deck) : deck;
-  return createHash("sha256").update(JSON.stringify(stable(parsed))).digest("hex");
+  const hash = createHash("sha256").update(JSON.stringify(stable(parsed)));
+  if (deckDir) {
+    for (const slide of parsed.slides ?? []) {
+      const file = slide?.assets?.illustration?.file;
+      if (!file) continue;
+      try { hash.update(readFileSync(path.resolve(deckDir, file))); } catch { hash.update(`missing:${file}`); }
+    }
+  }
+  return hash.digest("hex");
 }
 
-export function inspectionIssues(deckText, ledger) {
+export function inspectionIssues(deckText, ledger, deckDir = null) {
   if (!ledger) return ["検査の記録（inspection/ledger.json）がありません。kyozai-inspect を通してください"];
   const issues = [];
-  if (ledger.screenSha256 !== screenSha256(deckText)) issues.push("検査の記録が今の画面のものではありません（直したあとの再検査が要ります）");
-  const inspectors = Array.isArray(ledger.inspectors) ? ledger.inspectors : [];
+  if (ledger.screenSha256 !== screenSha256(deckText, deckDir)) issues.push("検査の記録が今の画面のものではありません（直したあとの再検査が要ります）");
+  const inspectors = Array.isArray(ledger.inspectors) ? ledger.inspectors.filter((item) => item && typeof item === "object") : [];
   for (const role of ROLES) if (!inspectors.some((item) => item.role === role)) issues.push(`検査役「${role}」の記録がありません`);
   for (const item of inspectors) {
     if (item.blind !== true) issues.push(`検査役「${item.role}」がブラインドではありません`);
@@ -35,7 +45,7 @@ export function inspectionIssues(deckText, ledger) {
 async function main() {
   const inputs = process.argv.slice(2);
   if (inputs[0] === "--hash") {
-    for (const input of inputs.slice(1)) console.log(screenSha256(await readFile(input, "utf8")));
+    for (const input of inputs.slice(1)) console.log(screenSha256(await readFile(input, "utf8"), path.dirname(path.resolve(input))));
     return;
   }
   if (!inputs.length) throw new Error("使い方: node scripts/check-inspection.mjs <deck-spec.json> [<deck-spec.json> ...]");
@@ -43,7 +53,7 @@ async function main() {
   for (const input of inputs) {
     const deckText = await readFile(input, "utf8");
     const ledger = await readFile(path.join(path.dirname(input), "inspection/ledger.json"), "utf8").then(JSON.parse, () => null);
-    const issues = inspectionIssues(deckText, ledger);
+    const issues = inspectionIssues(deckText, ledger, path.dirname(path.resolve(input)));
     for (const issue of issues) console.error(`${input}: ${issue}`);
     total += issues.length;
   }

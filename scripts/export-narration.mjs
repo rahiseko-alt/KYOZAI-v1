@@ -9,20 +9,23 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HIDDEN = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+// 全角の英数字と記号（ＡＩ、ＧＰＴなど）だけを半角にする。℃や㎡などは変えない。
+const toHalfWidth = (text) => text.replace(/[\uFF01-\uFF5E]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0xFEE0));
 
 export function applyReadings(text, readings) {
   const sorted = [...readings].sort((a, b) => b.from.length - a.from.length);
   // 全角英数（ＡＩなど）は半角にそろえ、見えない文字を消す。
-  let result = String(text).normalize("NFKC").replace(HIDDEN, "");
+  let result = toHalfWidth(String(text)).replace(HIDDEN, "");
   const used = new Set();
   for (const { from, to } of sorted) {
-    const escaped = from.normalize("NFKC").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const key = toHalfWidth(from);
+    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     // 英字で始まる・終わる表記は、英単語の一部では置き換えない（Metaverse、OpenAI、MAIL など）。
-    const head = /^[A-Za-z0-9]/.test(from) ? "(?<![A-Za-z0-9])" : "";
-    const tail = /[A-Za-z0-9]$/.test(from) ? "(?![A-Za-z0-9])" : "";
+    const head = /^[A-Za-z0-9]/.test(key) ? "(?<![A-Za-z0-9])" : "";
+    const tail = /[A-Za-z0-9]$/.test(key) ? "(?![A-Za-z0-9])" : "";
     const pattern = new RegExp(`${head}${escaped}${tail}`, "g");
     if (pattern.test(result)) used.add(`${from}\t${to}`);
-    result = result.replace(pattern, to);
+    result = result.replace(pattern, () => to);
   }
   return { text: result, used };
 }
@@ -33,7 +36,7 @@ export function buildNarration(deck, readings) {
   const sections = [];
   for (const slide of deck.slides) {
     const number = String(slide.number).padStart(2, "0");
-    const title = applyReadings(slide.title ?? "", readings).text;
+    const title = applyReadings(slide.title ?? "", readings).text.replace(/\s+/g, " ").trim();
     if (!slide.narration || !String(slide.narration).trim()) {
       issues.push(`slide ${slide.number}: 読み上げ台本（narration）がありません`);
       continue;

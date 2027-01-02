@@ -131,7 +131,10 @@ async function main() {
     await page.goto(pathToFileURL(path.resolve(html)).href);
     await page.evaluate(() => document.fonts.ready);
     const elements = await page.locator(".kz-slide").all();
+    const screen = screenSha256(deck, path.dirname(path.resolve(input)));
+    const drawn = await page.evaluate(() => document.querySelector('meta[name="kyozai-screen-sha256"]')?.content ?? null);
     const issues = elements.length === deck.slides.length ? [] : [`枚数が違います: deck-spec ${deck.slides.length}枚、HTML ${elements.length}枚`];
+    if (drawn !== screen) issues.push("slides.html が今の deck-spec.json（とイラスト）から描画されていません。render-deck-html.mjs で描画し直してください");
     issues.push(...await page.locator(".kz-slide").evaluateAll(findLayoutIssues));
     await mkdir(outputDir, { recursive: true });
     for (const [index, element] of elements.entries()) {
@@ -142,7 +145,7 @@ async function main() {
     const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page(?!s)/g) ?? []).length;
     if (pages !== deck.slides.length) issues.push(`PDFのページ数が違います: deck-spec ${deck.slides.length}枚、PDF ${pages}ページ`);
     const unique = [...new Set(issues)];
-    await writeFile(path.join(outputDir, "rendered.json"), `${JSON.stringify({ screenSha256: screenSha256(deck), slides: elements.length, issues: unique.length, checkedAt: new Date().toISOString() }, null, 2)}\n`);
+    await writeFile(path.join(outputDir, "rendered.json"), `${JSON.stringify({ screenSha256: screen, slides: elements.length, issues: unique.length, checkedAt: new Date().toISOString() }, null, 2)}\n`);
     for (const issue of unique) console.error(issue);
     console.log(`${elements.length}枚を検査しました（指摘 ${unique.length}件）: ${outputDir}`);
     if (unique.length) process.exitCode = 2;

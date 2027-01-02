@@ -82,6 +82,8 @@ kyozai-slide の deck-spec.json に、次の欄を足してよい。どれも省
 
 ## 4. コマンド（shellがある環境）
 
+コマンドは、すべてこのリポジトリの一番上のフォルダで実行する。deck-spec.json の全体の見本は `templates/example-deck-spec.json` にある。
+
 ```bash
 # 校正の準備（初回だけ）
 pnpm --dir tools/proofread install --frozen-lockfile --ignore-workspace
@@ -164,9 +166,9 @@ Google Flow の操作にはGoogleアカウントへのログインが要る。�
 
 ## 7. 納品のしかた
 
-1. 機械の検査（`check-deck-render.mjs`）と役割ごとの検査（`check-inspection.mjs`）が両方合格した版だけを渡す。
+1. 機械の検査（`check-deck-render.mjs`）と役割ごとの検査（`check-inspection.mjs`）が両方合格した版だけを渡す。HTML描画で渡すものは、`images/slides.pdf`（名前を付け直す）と、求められたときの各枚のPNG、読み上げ台本（作ったとき）。
 2. PDFのファイル名に枚数を入れる（例: `講座名_全17枚.pdf`）。枚数が変わったら名前も変える。
-3. 前の版は消さずに保管に移し、どれが最新かを講師に伝える。
+3. 前の版は消さずに、同じ講座のフォルダの `archive/` へ移し、どれが最新かを講師に伝える。
 4. 渡す前に、PDFのページ数がdeck-spec.jsonの枚数と合うことを確かめる（`check-deck-render.mjs` が確かめる）。
 
 ## 8. 講座で使う版を固定するとき

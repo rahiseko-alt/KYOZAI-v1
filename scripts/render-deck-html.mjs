@@ -317,6 +317,8 @@ export async function validateDeck(deck) {
 }
 
 export async function renderDeck(deck, deckDir) {
+  const { screenSha256 } = await import("./check-inspection.mjs");
+  const screen = screenSha256(deck, deckDir);
   const icons = await loadIcons();
   const total = deck.slides.length;
   const slides = [];
@@ -334,7 +336,7 @@ export async function renderDeck(deck, deckDir) {
     }
   }
   return `<!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>${escapeHtml(deck.title)}</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="kyozai-screen-sha256" content="${screen}"><title>${escapeHtml(deck.title)}</title>
 <style>
 ${CSS}
 </style></head>

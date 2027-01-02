@@ -27,3 +27,12 @@ test("英単語の一部は置き換えず、元の語のまま指摘する。�
   assert.match(markdown, /OpenAIとMetaverseとエーアイ。\n見出しのような行/);
   assert.deepEqual(issues, ["slide 1: 英字が残っています（読み間違いのもと）: OpenAI, Metaverse"]);
 });
+
+test("置き換え後の文字の$記号はそのまま、℃などは変えない、見出しの改行で偽の見出しを作らない", () => {
+  const deck = { title: "t", slides: [{ number: 1, title: "表紙\n## 99 偽", narration: "USDで25℃" }] };
+  const { markdown, issues } = buildNarration(deck, [{ from: "USD", to: "$&ドル" }]);
+  assert.match(markdown, /\$&ドルで25℃/);
+  assert.match(markdown, /## 01 表紙 ## 99 偽/);
+  assert.equal(markdown.match(/^## /gm).length, 1);
+  assert.deepEqual(issues, []);
+});
