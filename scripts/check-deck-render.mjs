@@ -1,12 +1,14 @@
 // 描画したスライドを実ブラウザで開き、はみ出しと文言の抜けを検査して、PNGとPDFを書き出す。
 // 使い方: node scripts/check-deck-render.mjs <deck-spec.json> <slides.html> <出力フォルダ>
 // ブラウザは apps/web の Playwright を使う。別のChromeを使うときは環境変数 KYOZAI_CHROME に実行ファイルのパスを入れる。
+import { readFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { screenSha256 } from "./check-inspection.mjs";
+import { ensureRenderEnv } from "./ensure-render-env.mjs";
 import { diagramTexts } from "./render-deck-html.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -120,12 +122,43 @@ function missingTexts(slide, shown) {
     .map((text) => `slide ${slide.number}: 画面に出ていない文言「${text}」`);
 }
 
+// 使うChromium: 環境変数 KYOZAI_CHROME → setup-render-env.sh が残した .kyozai/env.json → Playwright標準。
+function chromePath() {
+  if (process.env.KYOZAI_CHROME) return process.env.KYOZAI_CHROME;
+  try {
+    return JSON.parse(readFileSync(path.join(root, ".kyozai/env.json"), "utf8")).chrome || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+// 起動できなければ、講師に頼まず、描画環境の準備を自分で1回実行してからやり直す。
+async function launchBrowser(chromium) {
+  const launch = () => chromium.launch(chromePath() ? { executablePath: chromePath() } : {});
+  try {
+    return await launch();
+  } catch (error) {
+    if (!ensureRenderEnv(`Chromiumを起動できない（${error.message.split("\n")[0].slice(0, 80)}）`)) throw error;
+    return launch();
+  }
+}
+
+function loadPlaywright() {
+  const load = () => createRequire(path.join(root, "apps/web/package.json"))("@playwright/test");
+  try {
+    return load();
+  } catch (error) {
+    if (!ensureRenderEnv("描画の道具（Playwright）が入っていない")) throw error;
+    return load();
+  }
+}
+
 async function main() {
   const [input, html, outputDir] = process.argv.slice(2);
   if (!input || !html || !outputDir) throw new Error("使い方: node scripts/check-deck-render.mjs <deck-spec.json> <slides.html> <出力フォルダ>");
   const deck = JSON.parse(await readFile(input, "utf8"));
-  const { chromium } = createRequire(path.join(root, "apps/web/package.json"))("@playwright/test");
-  const browser = await chromium.launch(process.env.KYOZAI_CHROME ? { executablePath: process.env.KYOZAI_CHROME } : {});
+  const { chromium } = loadPlaywright();
+  const browser = await launchBrowser(chromium);
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 });
     await page.goto(pathToFileURL(path.resolve(html)).href);

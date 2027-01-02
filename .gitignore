@@ -47,3 +47,6 @@ outputs/**
 !outputs/cache/.gitkeep
 .vercel
 apps/control-plane/.wrangler/
+
+# 描画環境の準備が残す、この作業環境だけの設定（scripts/setup-render-env.sh）
+.kyozai/

@@ -12,6 +12,8 @@ shellのない環境では、textlint とHTML描画のスクリプトは使え�
 このリポジトリを取得したAIが、講座スライドを作るときに最初に読む1枚。
 ここに書いた順番で、`.agents/skills/` のSkillを使う。
 
+講師は非エンジニアで、コマンドを自分では実行できない。この手順書のコマンドは、すべてAIが自分で実行する。講師にコマンドの実行や環境の準備を頼まない。
+
 開発（アプリ、Gate、Cloudflare、CI）の決まりは `AGENTS.md` にある。スライドを作るだけなら、`AGENTS.md` のGateや開発手順は読まなくてよく、守る必要もない。秘密情報と第三者の個人情報を扱わない決まりだけは、スライド作りでも守る。
 
 ## 1. 環境を確かめる
@@ -131,13 +133,13 @@ node scripts/export-narration.mjs outputs/drafts/{job_id}/deck-spec.json outputs
 
 校正（textlint）の指摘のうち、`info` は参考。`error` と `warning` が0件になるまで直す。読み上げ台本（`narration`）も書き出しに入るので、同じく校正する。
 
-描画と検査に要るもの（依存、日本語フォント、Chromium）は、次の1コマンドでそろう。作業環境が作り直されたら、最初にこれを実行する。
+描画と検査に要るもの（依存、日本語フォント、Chromium）は、次の1コマンドでそろう。Claude Code では会話が始まるたびに自動で走る。ほかのAIは、作業の最初に自分で実行する。描画と検査の道具も、足りないものがあれば自分でこれを実行してからやり直す。
 
 ```bash
 bash scripts/setup-render-env.sh
 ```
 
-Chromiumは、環境変数 `KYOZAI_CHROME`、Playwright公式の手順、手元にあるChromiumの順に探す。最後に表示される `export KYOZAI_CHROME=...` を実行してから描画する。コマンドごとに環境が引き継がれないAIは、毎回 `KYOZAI_CHROME=... node scripts/check-deck-render.mjs ...` のように前に付ける。
+Chromiumは、環境変数 `KYOZAI_CHROME`、前に見つけたもの、Playwright公式の手順、手元にあるChromium、npmの配布パッケージ（`@sparticuz/chromium`）の順に探す。見つけたパスは `.kyozai/env.json` に残り、描画の検査が自動で使うので、`KYOZAI_CHROME` を毎回付けなくてよい。
 
 このコマンドは、コミット前の自動検査（Lefthook、`lefthook.yml`）もリポジトリに入れる。スキル、手順書、描画の道具、deck-spec.json を変えてコミットすると、形と一致の検査が走る。Claude Code でこのリポジトリを使うときは、直したスライドの描画と役割ごとの検査が済むまで、完了できない（`.claude/hooks/slide-stop-check.mjs`）。
 
