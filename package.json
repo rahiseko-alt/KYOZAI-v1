@@ -24,10 +24,17 @@
     "slides:render-html": "node scripts/render-deck-html.mjs",
     "slides:check-render": "node scripts/check-deck-render.mjs",
     "slides:build-chat-bundle": "node scripts/build-chat-bundle.mjs",
-    "slides:check-chat-bundle": "node scripts/build-chat-bundle.mjs --check"
+    "slides:check-chat-bundle": "node scripts/build-chat-bundle.mjs --check",
+    "slides:export-narration": "node scripts/export-narration.mjs",
+    "slides:check-inspection": "node scripts/check-inspection.mjs",
+    "slides:validate-deck": "node scripts/validate-deck.mjs",
+    "slides:setup": "bash scripts/setup-render-env.sh",
+    "validate:slides": "node --test scripts/export-narration.test.mjs scripts/check-inspection.test.mjs && node scripts/validate-deck.mjs templates/example-deck-spec.json",
+    "hooks:install": "lefthook install"
   },
   "devDependencies": {
     "ajv": "8.18.0",
+    "lefthook": "2.3.3",
     "typescript": "^5.7.3"
   }
 }

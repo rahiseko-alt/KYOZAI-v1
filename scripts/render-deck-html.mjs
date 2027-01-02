@@ -88,6 +88,62 @@ const DIAGRAMS = {
           + label(1100, y + 66, item.note, { size: 26, color: "#FFFFFF", anchor: "end", weight: 500 });
       }).join("")];
   },
+  // 表。header と rows（各行は header と同じ数のセル）。先頭列は項目名、◯△✖などは大きく描く。
+  table(diagram) {
+    const header = countItems("table.header", diagram.header, 2, 6);
+    const rows = countItems("table.rows", diagram.rows, 1, 6);
+    const first = diagram.firstWidth ?? 420;
+    const rest = (1120 - first) / (header.length - 1);
+    const custom = Array.isArray(diagram.widths) && diagram.widths.length === header.length ? diagram.widths : null;
+    const rowH = diagram.rowHeight ?? 68;
+    const mark = (cell) => /^[◯○△✖×ー－]\*?$/.test(cell);
+    const ws = custom ?? header.map((_, i) => (i === 0 ? first : rest));
+    const xs = ws.map((_, i) => ws.slice(0, i).reduce((sum, w) => sum + w, 0));
+    const head = header.map((cell, i) => box(xs[i] + 2, 0, ws[i] - 4, rowH, i === (diagram.highlight ?? -1) ? BLUE : MUTED)
+      + label(i === 0 ? xs[i] + 22 : xs[i] + ws[i] / 2, rowH / 2 + 10, cell, { size: 28, color: "#FFFFFF", anchor: i === 0 ? "start" : "middle" })).join("");
+    const body = rows.map((row, r) => {
+      if (!Array.isArray(row) || row.length !== header.length) throw new Error("table.rows の各行は header と同じ数のセルにしてください");
+      const y = (r + 1) * (rowH + 6);
+      return row.map((cell, i) => {
+        const hi = i === (diagram.highlight ?? -1);
+        const big = i > 0 && mark(cell);
+        const strokeMark = big && /[◯○△]/.test(cell);
+        return box(xs[i] + 2, y, ws[i] - 4, rowH, hi ? "#E3EDFA" : SOFT)
+          + (strokeMark ? `<g stroke="${/[◯○]/.test(cell) ? BLUE : BLACK}" stroke-width="2.6" paint-order="stroke">` : "<g>") + label(i === 0 ? xs[i] + 22 : xs[i] + ws[i] / 2, y + rowH / 2 + (big ? 14 : 10), cell, { size: big ? 40 : (i === 0 ? 27 : 26), color: big && /[◯○]/.test(cell) ? BLUE : BLACK, anchor: i === 0 ? "start" : "middle", weight: i === 0 ? 700 : 800 }) + "</g>";
+      }).join("");
+    }).join("");
+    return [(rows.length + 1) * (rowH + 6), head + body];
+  },
+  // 大きな数字のカード。最初の3つを上の段に大きく、残り（2つまで）を下の段に並べる。
+  numbers(diagram) {
+    const items = countItems("numbers.items", diagram.items, 3, 5);
+    const top = items.slice(0, 3).map((item, i) => {
+      const x = i * 380;
+      return box(x, 0, 360, 210, i === 0 ? BLUE : SOFT) + label(x + 180, 92, item.value, { size: 66, color: i === 0 ? "#FFFFFF" : BLUE, weight: 900 })
+        + label(x + 180, 145, item.label, { size: 28, color: i === 0 ? "#FFFFFF" : BLACK }) + label(x + 180, 185, item.note, { size: 24, color: i === 0 ? "#FFFFFF" : MUTED, weight: 700 });
+    }).join("");
+    const lower = items.slice(3);
+    const w = lower.length ? (1120 - (lower.length - 1) * 20) / lower.length : 0;
+    const bottom = lower.map((item, i) => {
+      const x = i * (w + 20);
+      return box(x, 230, w, 110) + label(x + 30, 305, item.value, { size: 52, color: BLUE, anchor: "start", weight: 900 })
+        + label(x + 60 + [...String(item.value)].length * 40, 282, item.label, { size: 27, anchor: "start" }) + label(x + 60 + [...String(item.value)].length * 40, 320, item.note, { size: 23, color: MUTED, anchor: "start", weight: 600 });
+    }).join("");
+    return [lower.length ? 340 : 210, top + bottom];
+  },
+  // 層（下から上へ）。layers は下の層から書く。highlight の層を青くする。
+  layers(diagram) {
+    const layers = countItems("layers.layers", diagram.layers, 2, 4);
+    const h = 118;
+    return [layers.length * (h + 10), layers.map((layer, i) => {
+      const y = (layers.length - 1 - i) * (h + 10);
+      const hi = i === diagram.highlight;
+      const color = hi ? "#FFFFFF" : BLACK;
+      return box(0, y, 1120, h, hi ? BLUE : SOFT) + label(36, y + 56, layer.name, { size: 38, color: hi ? "#FFFFFF" : BLUE, anchor: "start", weight: 900 })
+        + label(36, y + 96, layer.tag, { size: 25, color, anchor: "start", weight: 700 })
+        + label(330, y + 58, layer.text, { size: 30, color, anchor: "start" }) + label(330, y + 96, layer.note, { size: 25, color, anchor: "start", weight: 700 });
+    }).join("")];
+  },
   // 段が増えるほど足すものが増える。列ごとに積むものを下から書く。
   stairs(diagram) {
     return [395, countItems("stairs.columns", diagram.columns, 3, 3).map((column, index) => {
@@ -207,6 +263,11 @@ main { width: 1280px; margin: 0 auto; padding: 24px 0; display: grid; gap: 24px;
 .kz-split ol { display: grid; gap: 18px; }
 .kz-split li { display: flex; gap: 20px; align-items: center; background: ${SOFT}; border-radius: 6px; padding: 20px 26px; font-size: 32px; font-weight: 700; line-height: 1.4; }
 .kz-split .kz-illustration { width: 100%; height: 300px; margin-top: 24px; }
+.kz-footnote { position: absolute; left: 80px; right: 80px; bottom: 28px; margin: 0; font-size: 22px; line-height: 1.4; color: #2F3640; font-weight: 600; }
+.kz-slide:has(.kz-callout) .kz-sequence li { height: 336px; }
+.kz-slide:has(.kz-callout) .kz-split { height: 410px; }
+.kz-callout { margin: 26px 0 0; font-size: 30px; line-height: 1.4; font-weight: 800; color: ${BLUE}; }
+.kz-sequence li, .kz-split li, .kz-cover-points > span { border: 2px solid #D3D8DE; }
 .kz-illustration { display: block; object-fit: contain; object-position: center; }
 .layout-cover { padding-top: 190px; }
 .layout-cover h2 { font-size: 84px; margin-bottom: 24px; }
@@ -219,6 +280,8 @@ main { width: 1280px; margin: 0 auto; padding: 24px 0; display: grid; gap: 24px;
 .layout-cover.has-illustration h2 { font-size: 68px; }
 .layout-cover.has-illustration .kz-cover-key { font-size: 34px; }
 .layout-cover .kz-illustration { position: absolute; right: 80px; top: 80px; width: 440px; height: 360px; }
+.layout-cover.has-illustration:not(:has(.kz-cover-points > span)) { padding-top: 272px; }
+.layout-cover.has-illustration:not(:has(.kz-cover-points > span)) .kz-illustration { top: 180px; }
 .layout-cover.has-illustration .kz-cover-points { position: absolute; left: 80px; right: 80px; bottom: 90px; }
 @media print { body { background: #FFFFFF; } main { padding: 0; gap: 0; display: block; } .kz-slide { break-after: page; } .kz-slide:last-child { break-after: auto; } }`;
 
@@ -239,6 +302,16 @@ function assertSlide(slide) {
   }
 }
 
+// 描画の前に、shared/schemas/kyozai-render-deck.schema.json の形と合うかを確かめる（欄の綴り間違いを止める）。
+export async function validateDeck(deck) {
+  const { default: Ajv } = await import("ajv");
+  const schema = JSON.parse(await readFile(new URL("../shared/schemas/kyozai-render-deck.schema.json", import.meta.url), "utf8"));
+  const validate = new Ajv({ allErrors: true, strict: false }).compile(schema);
+  if (validate(deck)) return;
+  const lines = validate.errors.map((error) => `${error.instancePath || "(全体)"} ${error.message}${error.params?.additionalProperty ? `: ${error.params.additionalProperty}` : ""}${error.params?.allowedValues ? `（使えるもの: ${error.params.allowedValues.join(", ")}）` : ""}`);
+  throw new Error(`deck-spec.json の形が違います:\n${lines.join("\n")}`);
+}
+
 export async function renderDeck(deck, deckDir) {
   const icons = await loadIcons();
   const total = deck.slides.length;
@@ -251,7 +324,7 @@ export async function renderDeck(deck, deckDir) {
       const wanted = slide.assets?.illustration;
       const illustration = wanted ? await illustrationHtml(wanted, deckDir) : "";
       const layout = escapeHtml(slide.layoutFamily);
-      slides.push(`<section class="kz-slide layout-${layout}${illustration ? " has-illustration" : ""}" data-layout="${layout}"><div class="kz-slide-header"><span>${escapeHtml(slide.section)}</span><span>${slide.number} / ${total}</span></div><h2>${escapeHtml(slide.title)}</h2>${iconRow}${body(slide, icons, illustration)}</section>`);
+      slides.push(`<section class="kz-slide layout-${layout}${illustration ? " has-illustration" : ""}" data-layout="${layout}"><div class="kz-slide-header"><span>${escapeHtml(slide.section)}</span><span>${slide.number} / ${total}</span></div><h2>${escapeHtml(slide.title)}</h2>${iconRow}${body(slide, icons, illustration)}${slide.callout ? `<p class="kz-callout">${escapeHtml(slide.callout)}</p>` : ""}${slide.footnote ? `<p class="kz-footnote">${escapeHtml(slide.footnote)}</p>` : ""}</section>`);
     } catch (error) {
       throw new Error(`slide ${slide.number}: ${error.message}`, { cause: error });
     }
@@ -271,6 +344,7 @@ async function main() {
   const [input, output] = process.argv.slice(2);
   if (!input || !output) throw new Error("使い方: node scripts/render-deck-html.mjs <deck-spec.json> <出力.html>");
   const deck = JSON.parse(await readFile(input, "utf8"));
+  await validateDeck(deck);
   if (!Array.isArray(deck.slides)) throw new Error("deck-spec.json に slides がありません");
   await writeFile(output, await renderDeck(deck, path.dirname(path.resolve(input))), "utf8");
   console.log(`${deck.slides.length}枚を描画しました: ${output}`);

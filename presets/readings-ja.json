@@ -1,0 +1,20 @@
+{
+  "description": "読み上げ台本（scripts/export-narration.mjs）で、音声合成が読み間違えやすい表記を置き換える辞書。長い表記から順に置き換える。講座ごとに足したいものは、deck-spec.json の narrationReadings に同じ形で書く。",
+  "readings": [
+    { "from": "Claude Code", "to": "クロードコード" },
+    { "from": "ChatGPT", "to": "チャットジーピーティー" },
+    { "from": "App Store", "to": "アップストア" },
+    { "from": "Google Flow", "to": "グーグルフロー" },
+    { "from": "ElevenLabs", "to": "イレブンラボ" },
+    { "from": "Microsoft", "to": "マイクロソフト" },
+    { "from": "Google", "to": "グーグル" },
+    { "from": "Gemini", "to": "ジェミニ" },
+    { "from": "Claude", "to": "クロード" },
+    { "from": "Muse", "to": "ミューズ" },
+    { "from": "Meta", "to": "メタ" },
+    { "from": "PDF", "to": "ピーディーエフ" },
+    { "from": "URL", "to": "ユーアールエル" },
+    { "from": "ID", "to": "アイディー" },
+    { "from": "AI", "to": "エーアイ" }
+  ]
+}

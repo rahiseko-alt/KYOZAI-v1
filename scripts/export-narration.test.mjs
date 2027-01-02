@@ -1,0 +1,22 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { applyReadings, buildNarration } from "./export-narration.mjs";
+
+const readings = [{ from: "AI", to: "エーアイ" }, { from: "Claude Code", to: "クロードコード" }, { from: "Claude", to: "クロード" }];
+
+test("長い表記から置き換え、見えない文字を消す", () => {
+  assert.equal(applyReadings("Claude Codeと\u2060ClaudeとAI", readings).text, "クロードコードとクロードとエーアイ");
+});
+
+test("台本のない枚と英字の残りを指摘する", () => {
+  const deck = { title: "テスト", slides: [{ number: 1, title: "表紙", narration: "AIの話です。Museも出ます。" }, { number: 2, title: "空", narration: "" }] };
+  const { markdown, issues } = buildNarration(deck, readings);
+  assert.match(markdown, /## 01 表紙\n\nエーアイの話です。Museも出ます。/);
+  assert.deepEqual(issues, ["slide 1: 英字が残っています（読み間違いのもと）: Muse", "slide 2: 読み上げ台本（narration）がありません"]);
+});
+
+test("置き換えた表記を表にする", () => {
+  const { markdown } = buildNarration({ title: "テスト", slides: [{ number: 1, title: "表紙", narration: "Claudeの話" }] }, readings);
+  assert.match(markdown, /\| Claude \| クロード \|/);
+  assert.doesNotMatch(markdown, /\| AI \|/);
+});

@@ -16,6 +16,8 @@ const SOURCES = [
   ".agents/skills/kyozai-proofread/SKILL.md",
   ".agents/skills/kyozai-proofread/references/checklist.md",
   ".agents/skills/kyozai-revise/SKILL.md",
+  ".agents/skills/kyozai-inspect/SKILL.md",
+  ".agents/skills/kyozai-narration/SKILL.md",
 ];
 
 const read = (file) => readFile(path.join(root, file), "utf8").then((text) => text.replace(/\r\n/g, "\n").trim());

@@ -1,0 +1,4 @@
+interface:
+  display_name: "KYOZAI Inspect"
+  short_description: "描画したスライドを役割ごとの検査役がブラインドで見て、詰まる所と誤りを洗い出す"
+  default_prompt: "Use $kyozai-inspect to run the role-based blind inspection on the rendered slides and record the result."

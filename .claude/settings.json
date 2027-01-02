@@ -6,5 +6,17 @@
       "Bash(git push --force*)",
       "Bash(git push -f*)"
     ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/slide-stop-check.mjs\""
+          }
+        ]
+      }
+    ]
   }
 }

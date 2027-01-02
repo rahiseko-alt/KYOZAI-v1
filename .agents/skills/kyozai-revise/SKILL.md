@@ -28,7 +28,7 @@ description: KYOZAI Revise。完成済みKYOZAI教材へ自然言語の修正指
 5. 現行finalのhashとversionを記録し、変更先を新しいdraft versionへ固定する。
 6. 対象だけを変更し、対象外を前版から引き継ぐ。対象外を再生成しない。
 7. 決定論的validatorでbefore、after、planを比較する。
-8. 意味・デザインの達成検査を加え、全検証合格時だけ新versionをfinalへ昇格する。
+8. 意味・デザインの達成検査を加える。HTML描画の講座では、直した版を描画し直し、`scripts/check-deck-render.mjs`のあとに kyozai-inspect で役割ごとの検査を全員やり直す（1語の修正でも）。`scripts/check-inspection.mjs`が合格したときだけ新versionをfinalへ昇格する。
 9. 不合格時は最大2回まで同じscopeで修正し、解消しなければ旧finalを維持する。
 
 Phase 0では、修正契約、差分検査、評価fixture、復元可能なversion計画までを扱う。画像生成APIや公開APPへ接続しない。

@@ -1,0 +1,4 @@
+interface:
+  display_name: "KYOZAI Narration"
+  short_description: "スライドごとの読み上げ台本を、音声合成に貼れる1つのファイルにまとめる"
+  default_prompt: "Use $kyozai-narration to write per-slide narration and export it as one file for text-to-speech."

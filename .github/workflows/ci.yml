@@ -41,6 +41,9 @@ jobs:
       - name: Validate Skill process contract
         run: pnpm validate:process
 
+      - name: Validate slide scripts (narration, inspection, deck schema, chat bundle)
+        run: pnpm validate:slides && node scripts/build-chat-bundle.mjs --check
+
       - name: Validate parity validator contracts
         run: pnpm validate:blind-parity && pnpm validate:blind-semantic && pnpm validate:real-package-evidence
 
