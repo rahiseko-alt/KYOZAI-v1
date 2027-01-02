@@ -1,7 +1,7 @@
 // 描画したスライドを実ブラウザで開き、はみ出しと文言の抜けを検査して、PNGとPDFを書き出す。
 // 使い方: node scripts/check-deck-render.mjs <deck-spec.json> <slides.html> <出力フォルダ>
 // ブラウザは apps/web の Playwright を使う。別のChromeを使うときは環境変数 KYOZAI_CHROME に実行ファイルのパスを入れる。
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, realpathSync, statSync } from "node:fs";
 import os from "node:os";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -127,8 +127,9 @@ function missingTexts(slide, shown) {
 // .kyozai/env.json のパスは、誰でも書ける場所なら自分のもので他人が書き換えられないときだけ使う。
 function safeSavedPath(file) {
   try {
-    const stat = statSync(file);
-    const shared = file.startsWith("/tmp/") || file.startsWith(`${os.tmpdir()}/`);
+    const real = realpathSync(file);
+    const stat = statSync(real);
+    const shared = [file, real].some((item) => item.startsWith("/tmp/") || item.startsWith(`${os.tmpdir()}/`));
     if (shared && (stat.mode & 0o002 || (typeof process.getuid === "function" && stat.uid !== process.getuid()))) return undefined;
     return file;
   } catch {
