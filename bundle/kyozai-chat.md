@@ -18,6 +18,8 @@ shellのない環境では、textlint とHTML描画のスクリプトは使え�
 
 ## 1. 環境を確かめる
 
+shellのある環境では、最初に `bash scripts/setup-render-env.sh` を実行する（Claude Codeでは会話の始まりに自動で走る）。描画に要るものがそろい、そろっていれば数秒で終わる。
+
 | 確かめること | ある場合 | ない場合 |
 |---|---|---|
 | shell と Node 22 | `scripts/` と `tools/proofread` を使う | `bundle/kyozai-chat.md` だけに従う |
@@ -69,6 +71,7 @@ kyozai-slide の deck-spec.json に、次の欄を足してよい。どれも省
 - `chart` は `focus` か `evidence` で使い、項目は2〜5個、`value` は数値で書く。画面では `bullets` の代わりに出る。
 - `chart` は出典のある数字だけに使う。出典のない数字でグラフを作らない。
 - `section` に章の名前を書くと、左上に出る。
+- `narration` に、その枚の読み上げ台本を書ける（画面には出ない。`kyozai-narration`）。講座だけの読み方は、deck-spec.json の一番上に `narrationReadings` で足す。
 - HTML描画で1行に収まる見出しは、全角22字くらいまで。アイコンを3つ置くと18字くらいまでになる。表紙は字が大きいので、アイコンを置くと10字くらいまで。
 - イラストのある `focus` の `keyMessage` は、左の列に入るので1行10〜12字くらい。長いと折れて、検査が「短い切れ端」を知らせる。
 
@@ -107,8 +110,8 @@ kyozai-slide の deck-spec.json に、次の欄を足してよい。どれも省
 コマンドは、すべてこのリポジトリの一番上のフォルダで実行する。deck-spec.json の全体の見本は `templates/example-deck-spec.json` にある。
 
 ```bash
-# 校正の準備（初回だけ）
-pnpm --dir tools/proofread install --frozen-lockfile --ignore-workspace
+# 描画・検査・校正に要るものをそろえる（Claude Codeでは会話の始まりに自動で走る）
+bash scripts/setup-render-env.sh
 
 # 表示文言と台本を書き出し、行の長さを検査する
 node scripts/export-deck-text.mjs outputs/drafts/{job_id}/deck-spec.json outputs/drafts/{job_id}/proofread/deck-text.md
@@ -196,7 +199,7 @@ Google Flow の操作にはGoogleアカウントへのログインが要る。�
 
 ## 8. 講座で使う版を固定するとき
 
-講座の作業で使う版は、コミット番号で固定する。`dd2a614` はイラスト・表・数字・層の図が使えないので、固定するならこの変更が入った後のコミット番号にする。固定した版を変えるときは、講師に新しいコミット番号を伝える。
+講座の作業で使う版は、コミット番号で固定する。今の固定版は `a8868d1`（2027年1月2日）。`dd2a614` はイラスト・表・数字・層の図が使えない。固定した版を変えるときは、講師に新しいコミット番号を伝える。
 
 ---
 

@@ -1,7 +1,8 @@
 // 描画したスライドを実ブラウザで開き、はみ出しと文言の抜けを検査して、PNGとPDFを書き出す。
 // 使い方: node scripts/check-deck-render.mjs <deck-spec.json> <slides.html> <出力フォルダ>
 // ブラウザは apps/web の Playwright を使う。別のChromeを使うときは環境変数 KYOZAI_CHROME に実行ファイルのパスを入れる。
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
+import os from "node:os";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -123,10 +124,23 @@ function missingTexts(slide, shown) {
 }
 
 // 使うChromium: 環境変数 KYOZAI_CHROME → setup-render-env.sh が残した .kyozai/env.json → Playwright標準。
+// .kyozai/env.json のパスは、誰でも書ける場所なら自分のもので他人が書き換えられないときだけ使う。
+function safeSavedPath(file) {
+  try {
+    const stat = statSync(file);
+    const shared = file.startsWith("/tmp/") || file.startsWith(`${os.tmpdir()}/`);
+    if (shared && (stat.mode & 0o002 || (typeof process.getuid === "function" && stat.uid !== process.getuid()))) return undefined;
+    return file;
+  } catch {
+    return undefined;
+  }
+}
+
 function chromePath() {
   if (process.env.KYOZAI_CHROME) return process.env.KYOZAI_CHROME;
   try {
-    return JSON.parse(readFileSync(path.join(root, ".kyozai/env.json"), "utf8")).chrome || undefined;
+    const saved = JSON.parse(readFileSync(path.join(root, ".kyozai/env.json"), "utf8")).chrome;
+    return saved ? safeSavedPath(saved) : undefined;
   } catch {
     return undefined;
   }
