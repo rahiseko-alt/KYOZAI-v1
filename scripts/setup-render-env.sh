@@ -24,7 +24,8 @@ chromium_pkg="@sparticuz/chromium@158.0.1"
 note() { [ "$mode" = "--session-start" ] || echo "• $*"; }
 die() { echo "✗ 描画環境の準備: $*" >&2; exit 1; }
 as_root() { if [ "$(id -u)" = "0" ]; then "$@"; elif command -v sudo >/dev/null 2>&1; then sudo -n "$@"; else return 1; fi; }
-has_font() { fc-list 2>/dev/null | grep -q "Noto Sans CJK JP\|Noto Sans JP"; }
+# pipefail の下で grep -q が早く終わると fc-list が失敗扱いになるので、一覧を先に取ってから探す。
+has_font() { local fonts; fonts="$(fc-list 2>/dev/null || true)"; grep -q "Noto Sans CJK JP\|Noto Sans JP" <<<"$fonts"; }
 saved_chrome() { [ -f "$state_file" ] && node -e 'const s=require(process.argv[1]);process.stdout.write(s.chrome||"")' "$PWD/$state_file" 2>/dev/null || true; }
 safe_exe() {
   # 誰でも書ける /tmp の実行ファイルは、自分のもので、ほかの人が書き換えられないときだけ使う。
